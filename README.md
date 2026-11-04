@@ -18,9 +18,11 @@
 | **手機遠端協助工作台** | 4 位數配對、手機鏡頭、雙向語音、文字訊息及即時畫面標記 | [開啟](https://ymguan3-boop.github.io/original-tools/mobile-remote-assist/) | 本倉庫 `mobile-remote-assist/` |
 | **工程照片 AI 交叉稽核系統** | 多資料夾交叉比對工程照片，一次分析即完成 DINOv2 本機特徵評分，判定重複請款風險，產生差異說明並匯出 Word 查核報告 | [開啟](https://ymguan3-boop.github.io/original-tools/image-audit/) | 本倉庫 `image-audit/` |
 | **工程照片稽核 — 本機桌面版** | 同上，但打包為可離線執行的桌面版：雙擊 `start.bat` 即啟動本機伺服器並開啟瀏覽器，模型內建不需下載，完全離線 | 解壓縮 `desktop/` 後雙擊 `start.bat` | 本倉庫 `desktop/` |
+| **施工品質缺失檢測助手** | 上傳施工照片，AI 辨識缺失並直接在照片上框出範圍，輸出缺失類型、態樣說明、原因分析、承包廠商缺失評估與改善對策；自動挑選免費影像模型，失敗時依序改用下一個 | [開啟](https://ymguan3-boop.github.io/original-tools/construction-qc/) | 本倉庫 `construction-qc/` |
 
 > QR 與舊版 PDF 工具為純前端；新版 PDF 智慧影音製作系統改為**僅提供 Windows 桌面版 ZIP**，其 HTML 只在使用者電腦的本機服務開啟，不部署新版線上介面。遠端協助工具的靜態前端部署於 GitHub Pages，配對與短效 LiveKit 憑證由既有 Sites 後端安全提供；秘密金鑰不在本倉庫。
 > 工程照片 AI 交叉稽核為純前端，相似度判定用的 DINOv2 模型在使用者瀏覽器本機執行（背景執行緒，操作不卡頓），**免 API Key、照片不外傳**；差異說明的文字可選填 OpenRouter 金鑰（存於 localStorage），未填時改用規則模板。
+> 施工品質缺失檢測助手為純前端，需自備 **OpenRouter API 金鑰**（存於瀏覽器 `localStorage`，不上傳本倉庫）。照片僅在按下分析時傳送至 OpenRouter 進行視覺辨識，金鑰與照片都不會經過本站伺服器。
 
 ## 下載本機桌面版
 
@@ -65,6 +67,8 @@ original-tools/
 │   ├── start.bat           # 啟動本機伺服器並開啟瀏覽器
 │   ├── stop.bat            # 停止伺服器
 │   └── README.md
+├── construction-qc/        # 施工品質缺失檢測助手（純前端單檔）
+│   └── index.html          # 上傳照片 → OpenRouter 視覺模型 → 框選標註 + Markdown 報告
 └── .github/workflows/deploy.yml  # 建置並部署至 Pages
 ```
 
@@ -93,11 +97,13 @@ npm run build
 npx serve .
 ```
 
+> 施工品質缺失檢測助手（`construction-qc/index.html`）是單檔純前端，直接雙擊即可開啟；需在頁面上填入自己的 OpenRouter API 金鑰才能分析。
+
 ## 部署
 
 已設定 `.github/workflows/deploy.yml`，推送至 `main` 即自動：
 1. 安裝並建置 `qr-platform/client`（`base: /original-tools/qr-platform/`）與 `image-audit`（`base: /original-tools/image-audit/`）
-2. 組裝 `deploy/` 目錄：集合首頁、QR 建置輸出、舊版 PDF 工具、**新版 PDF 智慧影音桌面 ZIP（不含線上 HTML）**、遠端協助前端及工程照片稽核建置輸出
+2. 組裝 `deploy/` 目錄：集合首頁、QR 建置輸出、舊版 PDF 工具、**新版 PDF 智慧影音桌面 ZIP（不含線上 HTML）**、遠端協助前端、工程照片稽核建置輸出及施工品質缺失檢測助手
 3. 透過 `actions/deploy-pages` 發布至 `https://ymguan3-boop.github.io/original-tools/`
 
 首次使用需至 GitHub： **Settings → Pages → Build and deployment → Source: GitHub Actions**（已由 CLI 自動設定）。

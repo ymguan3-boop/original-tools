@@ -136,6 +136,7 @@ jobs:
           mkdir -p deploy/pdf-ai-video-studio
           mkdir -p deploy/mobile-remote-assist
           mkdir -p deploy/image-audit
+          mkdir -p deploy/construction-qc
 
           # landing page
           cp index.html deploy/index.html
@@ -210,6 +211,8 @@ jobs:
           cp image-audit/shared/docxWriter.js deploy/image-audit/docxWriter.js
           # Ensure current online edition is also the fallback page.
           cp deploy/image-audit/index.html deploy/image-audit/404.html
+          # construction-qc: single-file static tool (OpenRouter key entered by the user at runtime)
+          cp -r construction-qc/* deploy/construction-qc/
           # Build a self-contained ZIP from static offline HTML (no Python needed by users).
           # Python is used only on the GitHub Actions runner to create the UTF-8 ZIP.
           python3 - <<'PY'
@@ -294,6 +297,7 @@ jobs:
           touch deploy/pdf-ai-video-studio/.nojekyll
           touch deploy/mobile-remote-assist/.nojekyll
           touch deploy/image-audit/.nojekyll
+          touch deploy/construction-qc/.nojekyll
 
           echo "=== deploy tree ==="
           ls -R deploy | head -n 100

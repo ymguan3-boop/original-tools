@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>施工品質缺失檢測助手</title>
+    <!-- 使用 Tailwind CSS 加速介面開發 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 使用 Showdown.js 來將 Markdown 格式的結果轉換成 HTML -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/2.1.0/showdown.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .box-label {
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            transform: translateY(-100%);
+            padding: 1px 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+            border-radius: 4px 4px 0 0;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-4xl w-full flex flex-col gap-6">
+        <!-- 上方：OpenRouter 連線設定 -->
+        <details id="settingsPanel" class="w-full bg-gray-50 rounded-xl px-5 py-3 text-sm text-gray-600">
+            <summary class="cursor-pointer font-semibold text-gray-700 select-none">
+                連線設定（OpenRouter）<span id="settingsStatus" class="ml-2 text-xs font-normal text-gray-400"></span>
+            </summary>
+            <div class="mt-3 flex flex-col gap-3">
+                <label class="flex flex-col gap-1">
+                    <span>OpenRouter API 金鑰（僅儲存在本機瀏覽器）</span>
+                    <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-or-..." class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span>影像辨識模型</span>
+                    <select id="modelSelect" class="border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                        <option value="auto">自動選擇免費影像模型（載入模型清單中…）</option>
+                    </select>
+                </label>
+                <div class="flex gap-3">
+                    <button id="saveSettingsBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-5 rounded-full shadow transition-all duration-300 text-sm">儲存設定</button>
+                    <button id="clearKeyBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-5 rounded-full shadow transition-all duration-300 text-sm">清除金鑰</button>
+                </div>
+            </div>
+        </details>
+
+        <div class="flex flex-col md:flex-row gap-8">
+        <!-- 左側：輸入與預覽區塊 -->
+        <div class="flex-1 flex flex-col items-center">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-6 text-center">施工品質缺失檢測</h1>
+            <div class="flex flex-col items-center text-center text-gray-500 mb-6">
+                <p class="mb-2">請上傳一張施工照片，AI 將為你分析缺失並提供改善建議。</p>
+                <p class="text-xs text-gray-400">製作人:官毅明</p>
+            </div>
+
+            <div class="w-full h-80 bg-gray-200 rounded-xl overflow-hidden mb-6 relative">
+                <img id="previewImage" src="" alt="圖片預覽" class="hidden w-full h-full object-contain">
+                <div id="boxOverlay" class="absolute inset-0 pointer-events-none"></div>
+                <div id="placeholder" class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
+                    上傳照片後將在此處預覽
+                </div>
+            </div>
+
+            <!-- 新增「照片上傳」與「手機拍照」按鈕 -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-4 w-full justify-center">
+                <button id="uploadBtn" class="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 text-sm">
+                    照片上傳
+                </button>
+                <button id="captureBtn" class="cursor-pointer bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 text-sm">
+                    手機拍照
+                </button>
+            </div>
+            <input type="file" id="imageUpload" class="hidden" accept="image/*">
+
+            <button id="analyzeBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 disabled:bg-gray-400 disabled:cursor-not-allowed text-sm" disabled>
+                開始分析
+            </button>
+        </div>
+
+        <!-- 右側：結果顯示區塊 -->
+        <div class="flex-1 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
+                <h2 class="text-2xl font-bold text-gray-700 whitespace-nowrap">分析結果</h2>
+                <div class="flex gap-2">
+                    <button id="showAllBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 text-sm font-semibold py-2 px-4 rounded-full shadow-md transition-all duration-300 transform hover:scale-105 hidden">
+                        顯示全部範圍
+                    </button>
+                    <!-- 新增「複製文字」按鈕 -->
+                    <button id="copyBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 text-sm font-semibold py-2 px-4 rounded-full shadow-md transition-all duration-300 transform hover:scale-105 hidden">
+                        複製文字
+                    </button>
+                </div>
+            </div>
+            <div id="resultContainer" class="bg-gray-50 rounded-xl p-6 h-full overflow-y-auto">
+                <div id="initialMessage" class="text-gray-400 text-center text-sm">
+                    分析結果將顯示在此處...
+                </div>
+                <div id="loadingIndicator" class="hidden flex flex-col items-center justify-center text-indigo-500">
+                    <svg class="animate-spin h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p id="loadingText" class="mt-2 text-sm">正在分析圖片，請稍候...</p>
+                </div>
+                <div id="analysisResult" class="prose max-w-none text-gray-800 hidden"></div>
+                <p id="modelUsed" class="hidden mt-4 text-xs text-gray-400"></p>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadBtn = document.getElementById('uploadBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            const imageUpload = document.getElementById('imageUpload');
+            const previewImage = document.getElementById('previewImage');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const showAllBtn = document.getElementById('showAllBtn');
+            const placeholder = document.getElementById('placeholder');
+            const initialMessage = document.getElementById('initialMessage');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const loadingText = document.getElementById('loadingText');
+            const analysisResult = document.getElementById('analysisResult');
+            const modelUsed = document.getElementById('modelUsed');
+            const boxOverlay = document.getElementById('boxOverlay');
+            const settingsPanel = document.getElementById('settingsPanel');
+            const settingsStatus = document.getElementById('settingsStatus');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            const modelSelect = document.getElementById('modelSelect');
+            const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+            const clearKeyBtn = document.getElementById('clearKeyBtn');
+
+            let imageFile = null;
+            const converter = new showdown.Converter();
+
+            // OpenRouter 端點
+            const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
+            const KEY_STORAGE = "qc_openrouter_key";
+            const MODEL_STORAGE = "qc_openrouter_model";
+
+            // 自動選擇只用「免費」且可辨識影像的模型；Gemini／Gemma 與 Qwen-VL 原生支援 0–1000 框選座標，故排在最前
+            const PREFERRED_MODELS = [
+                /^google\/gemini/,
+                /^qwen\/qwen.*vl/,
+                /^google\/gemma/,
+                /^nvidia\/.*-vl/,
+                /^meta-llama\/llama-4/,
+                /^mistralai\/mistral-small/,
+                /vision|vl/
+            ];
+            const MAX_FALLBACKS = 5; // 免費模型常有流量限制，失敗時依序改用下一個
+
+            // 免費模型：id 以 :free 結尾，或提示與輸出單價皆為 0（排除 openrouter/ 路由類）
+            function isFreeModel(m) {
+                if (m.id.startsWith('openrouter/')) return false;
+                const p = m.pricing || {};
+                return m.id.endsWith(':free') || (Number(p.prompt) === 0 && Number(p.completion) === 0);
+            }
+
+            let visionModels = [];   // 由 OpenRouter 模型清單篩出、可輸入影像的模型
+            let autoCandidates = []; // 自動選擇的候選順序
+
+            function storageGet(key) {
+                try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+            }
+            function storageSet(key, value) {
+                try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch (e) { /* 無法儲存時僅於本次使用 */ }
+            }
+
+            let apiKey = storageGet(KEY_STORAGE);
+            apiKeyInput.value = apiKey;
+
+            function updateSettingsStatus() {
+                const model = modelSelect.value === 'auto' ? '自動選擇' : modelSelect.value;
+                settingsStatus.textContent = apiKey ? `已設定金鑰｜模型：${model}` : '尚未設定金鑰';
+            }
+            if (!apiKey) settingsPanel.open = true;
+
+            // 取得 OpenRouter 模型清單並篩選可辨識影像者
+            async function loadVisionModels() {
+                try {
+                    const response = await fetch(`${OPENROUTER_BASE}/models`);
+                    if (!response.ok) throw new Error(response.status);
+                    const { data } = await response.json();
+                    visionModels = (data || []).filter(m => {
+                        const input = m.architecture?.input_modalities || [];
+                        const output = m.architecture?.output_modalities || ['text'];
+                        // 只要輸出文字的模型（排除音樂／影像生成），並排除內容安全分類模型
+                        return input.includes('image') && output.includes('text')
+                            && !output.some(o => o !== 'text') && !/safety|guard/i.test(m.id);
+                    });
+                } catch (error) {
+                    console.error('無法取得模型清單:', error);
+                    visionModels = [];
+                }
+
+                const freeIds = visionModels.filter(isFreeModel).map(m => m.id);
+                const ranked = [];
+                PREFERRED_MODELS.forEach(pattern => {
+                    freeIds.filter(id => pattern.test(id) && !ranked.includes(id))
+                           .sort()
+                           .reverse() // 同系列中版本號較新者優先
+                           .forEach(id => ranked.push(id));
+                });
+                freeIds.forEach(id => { if (!ranked.includes(id)) ranked.push(id); });
+                autoCandidates = ranked;
+
+                const saved = storageGet(MODEL_STORAGE);
+                // 下拉選單先列免費模型，再列付費模型
+                visionModels
+                    .slice()
+                    .sort((a, b) => (isFreeModel(b) - isFreeModel(a)) || a.id.localeCompare(b.id))
+                    .forEach(m => {
+                        const option = document.createElement('option');
+                        option.value = m.id;
+                        option.textContent = `${isFreeModel(m) ? '【免費】' : ''}${m.name || m.id}（${m.id}）`;
+                        modelSelect.appendChild(option);
+                    });
+                modelSelect.options[0].textContent = autoCandidates.length
+                    ? `自動選擇免費影像模型（目前優先：${autoCandidates[0]}）`
+                    : '自動選擇免費影像模型（目前查無可用模型，請改選其他模型）';
+                if (saved && [...modelSelect.options].some(o => o.value === saved)) modelSelect.value = saved;
+                updateSettingsStatus();
+            }
+            loadVisionModels();
+
+            saveSettingsBtn.addEventListener('click', () => {
+                apiKey = apiKeyInput.value.trim();
+                storageSet(KEY_STORAGE, apiKey);
+                storageSet(MODEL_STORAGE, modelSelect.value === 'auto' ? '' : modelSelect.value);
+                updateSettingsStatus();
+                settingsPanel.open = !apiKey;
+            });
+            clearKeyBtn.addEventListener('click', () => {
+                apiKey = '';
+                apiKeyInput.value = '';
+                storageSet(KEY_STORAGE, '');
+                updateSettingsStatus();
+            });
+            modelSelect.addEventListener('change', updateSettingsStatus);
+
+            // 缺失框選顏色清單
+            const boxColors = ['#ef4444', '#3b82f6', '#22c55e', '#f97316', '#a855f7', '#eab308', '#ec4899'];
+            let boxCounter = 0;
+
+            // 計算圖片實際渲染大小與位置
+            function getRenderedImageRect(imgElement) {
+                const containerWidth = imgElement.clientWidth;
+                const containerHeight = imgElement.clientHeight;
+                const imgWidth = imgElement.naturalWidth;
+                const imgHeight = imgElement.naturalHeight;
+
+                if (!imgWidth || !imgHeight) return { width: containerWidth, height: containerHeight, left: 0, top: 0 };
+
+                const containerRatio = containerWidth / containerHeight;
+                const imgRatio = imgWidth / imgHeight;
+
+                let renderWidth, renderHeight, offsetX = 0, offsetY = 0;
+
+                if (imgRatio > containerRatio) {
+                    renderWidth = containerWidth;
+                    renderHeight = containerWidth / imgRatio;
+                    offsetY = (containerHeight - renderHeight) / 2;
+                } else {
+                    renderHeight = containerHeight;
+                    renderWidth = containerHeight * imgRatio;
+                    offsetX = (containerWidth - renderWidth) / 2;
+                }
+                return { width: renderWidth, height: renderHeight, left: offsetX, top: offsetY };
+            }
+
+            // 依框選座標設定矩形框位置
+            function placeBox(boxEl, box) {
+                const [ymin, xmin, ymax, xmax] = box.split(',').map(Number);
+                const rect = getRenderedImageRect(previewImage);
+                boxEl.style.top = `${rect.top + (ymin / 1000) * rect.height}px`;
+                boxEl.style.left = `${rect.left + (xmin / 1000) * rect.width}px`;
+                boxEl.style.height = `${((ymax - ymin) / 1000) * rect.height}px`;
+                boxEl.style.width = `${((xmax - xmin) / 1000) * rect.width}px`;
+            }
+
+            // 將照片縮至長邊 1600px 的 JPEG，降低手機照片的傳輸量（座標為相對比例，不受影響）
+            function resizeImage(dataUrl, maxSide = 1600) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.naturalWidth * scale);
+                        canvas.height = Math.round(img.naturalHeight * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.9));
+                    };
+                    img.onerror = () => resolve(dataUrl);
+                    img.src = dataUrl;
+                });
+            }
+
+            // 處理圖片上傳按鈕的點擊
+            uploadBtn.addEventListener('click', () => {
+                imageUpload.removeAttribute('capture');
+                imageUpload.click();
+            });
+
+            // 處理手機拍照按鈕的點擊
+            captureBtn.addEventListener('click', () => {
+                imageUpload.setAttribute('capture', 'environment');
+                imageUpload.click();
+            });
+
+            // 處理圖片上傳預覽
+            imageUpload.addEventListener('change', (event) => {
+                imageFile = event.target.files[0];
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        previewImage.src = e.target.result;
+                        previewImage.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                        analyzeBtn.disabled = false;
+                        copyBtn.classList.add('hidden'); // 上傳新圖片時隱藏複製按鈕
+                        showAllBtn.classList.add('hidden');
+                        boxOverlay.innerHTML = ''; // 清除舊有的標記框
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    previewImage.classList.add('hidden');
+                    placeholder.classList.remove('hidden');
+                    analyzeBtn.disabled = true;
+                    copyBtn.classList.add('hidden');
+                    showAllBtn.classList.add('hidden');
+                }
+            });
+
+            // 呼叫 OpenRouter（OpenAI 相容格式）
+            async function requestAnalysis(model, promptText, imageDataUrl) {
+                const response = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`,
+                        'X-Title': 'Construction QC Defect Assistant'
+                    },
+                    body: JSON.stringify({
+                        model,
+                        temperature: 0.2,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: promptText },
+                                    { type: 'image_url', image_url: { url: imageDataUrl } }
+                                ]
+                            }
+                        ]
+                    })
+                });
+
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || result.error) {
+                    const message = result?.error?.message || response.statusText || '未知錯誤';
+                    const error = new Error(`API 錯誤 (${response.status}): ${message}`);
+                    error.status = response.status;
+                    throw error;
+                }
+                const text = result?.choices?.[0]?.message?.content;
+                if (!text) throw new Error('模型未回傳分析內容');
+                return { text, model: result.model || model };
+            }
+
+            // 處理圖片分析按鈕
+            analyzeBtn.addEventListener('click', async () => {
+                if (!imageFile) {
+                    return;
+                }
+                if (!apiKey) {
+                    settingsPanel.open = true;
+                    apiKeyInput.focus();
+                    analysisResult.innerHTML = `<p class="text-red-500">請先於上方「連線設定」輸入 OpenRouter API 金鑰並儲存。</p>`;
+                    initialMessage.classList.add('hidden');
+                    analysisResult.classList.remove('hidden');
+                    return;
+                }
+
+                // 顯示載入中狀態
+                initialMessage.classList.add('hidden');
+                analysisResult.classList.add('hidden');
+                modelUsed.classList.add('hidden');
+                loadingIndicator.classList.remove('hidden');
+                copyBtn.classList.add('hidden');
+                showAllBtn.classList.add('hidden');
+                analyzeBtn.disabled = true;
+
+                // 讀取圖片並轉換為 Base64 字串
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    const imageDataUrl = await resizeImage(reader.result);
+                    const promptText = `
+                    請扮演一位專業的施工品質檢驗員。根據這張圖片，詳細分析並判斷出圖片中呈現的施工缺失問題。請務必以繁體中文回應，並提供以下條列式資訊：
+
+                    - **缺失類型**: 簡潔地指出問題。
+                    - **缺失態樣說明**: 詳細描述問題的具體情況，例如問題發生在哪個部位、特徵是什麼等。🚨【重要】請務必在此說明的最後面加上這項缺失在圖片中的邊界框座標，格式必須完全符合：\`[框選座標: ymin, xmin, ymax, xmax]\`，其中的數值為 0 到 1000 的整數，代表相對比例 (左上角為 0,0，右下角為 1000,1000)。
+                    - **缺失造成原因分析**: 列出造成此缺失的可能原因。
+                    - **承包廠商缺失評估**: 從「尺寸不符、用料不符、施工錯誤、施工不良、工地管理缺失、其他」這6種中選擇最符合的項目，並務必於後方加註評估依據（例如：施工不良，依據為...）。
+                    - **改善對策**: 提供具體且可行的解決方案。
+
+                    請以 Markdown 格式呈現，不要包含任何前言或結尾文字。若有多個缺失，請分別列出並提供對應的座標。
+                    `;
+
+                    const candidates = modelSelect.value === 'auto' ? autoCandidates.slice(0, MAX_FALLBACKS) : [modelSelect.value];
+                    let lastError = null;
+                    try {
+                        let outcome = null;
+                        for (const model of candidates) {
+                            loadingText.textContent = `正在分析圖片，請稍候...（${model}）`;
+                            try {
+                                outcome = await requestAnalysis(model, promptText, imageDataUrl);
+                                break;
+                            } catch (error) {
+                                lastError = error;
+                                console.warn(`模型 ${model} 失敗:`, error);
+                                // 金鑰或額度問題換模型也無效，直接停止
+                                if (error.status === 401 || error.status === 402) break;
+                            }
+                        }
+                        if (!outcome) throw lastError || new Error('沒有可用的影像辨識模型');
+
+                        let markdownText = outcome.text;
+
+                        // 尋找並替換框選座標為按鈕
+                        boxOverlay.innerHTML = '';
+                        boxCounter = 0;
+                        const regex = /\[框選座標[:：]?\s*(\d+)[,，\s]+(\d+)[,，\s]+(\d+)[,，\s]+(\d+)\s*\]/g;
+
+                        markdownText = markdownText.replace(regex, (match, ymin, xmin, ymax, xmax) => {
+                            const color = boxColors[boxCounter % boxColors.length];
+                            const boxId = `defect-box-${boxCounter}`;
+                            const btnHtml = `<button class="toggle-box-btn cursor-pointer inline-flex items-center justify-center px-2 py-1 text-xs font-bold rounded-md ml-2 transition-colors border" style="background-color: ${color}20; color: ${color}; border-color: ${color}; pointer-events: auto;" data-box="${ymin},${xmin},${ymax},${xmax}" data-id="${boxId}" data-color="${color}" data-index="${boxCounter + 1}">顯示缺失範圍 ${boxCounter + 1}</button>`;
+                            boxCounter++;
+                            return btnHtml;
+                        });
+
+                        // 將 Markdown 轉換成 HTML
+                        const html = converter.makeHtml(markdownText);
+                        analysisResult.innerHTML = html;
+                        analysisResult.classList.remove('hidden');
+                        modelUsed.textContent = `分析模型：${outcome.model}（經 OpenRouter）｜AI 輔助辨識結果，請由專業人員現場複核`;
+                        modelUsed.classList.remove('hidden');
+                        copyBtn.classList.remove('hidden'); // 分析成功後顯示複製按鈕
+                        if (boxCounter > 0) showAllBtn.classList.remove('hidden');
+                    } catch (error) {
+                        console.error('分析出錯:', error);
+                        const hint = error.status === 401 ? '（API 金鑰無效，請檢查連線設定）'
+                                   : error.status === 402 ? '（OpenRouter 帳戶額度不足）'
+                                   : error.status === 429 ? '（請求過於頻繁，請稍後再試）' : '';
+                        const message = String(error.message || error).replace(/</g, '&lt;');
+                        analysisResult.innerHTML = `<p class="text-red-500">分析失敗${hint}：${message}</p>`;
+                        analysisResult.classList.remove('hidden');
+                    } finally {
+                        loadingIndicator.classList.add('hidden');
+                        loadingText.textContent = '正在分析圖片，請稍候...';
+                        analyzeBtn.disabled = false;
+                    }
+                };
+                reader.readAsDataURL(imageFile);
+            });
+
+            // 處理複製按鈕
+            copyBtn.addEventListener('click', () => {
+                const textToCopy = analysisResult.innerText;
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = textToCopy;
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextarea);
+
+                // 簡單的複製成功提示
+                const originalText = copyBtn.innerText;
+                copyBtn.innerText = '已複製!';
+                setTimeout(() => {
+                    copyBtn.innerText = originalText;
+                }, 1500);
+            });
+
+            // 顯示或隱藏單一缺失範圍
+            function setBoxVisible(btn, visible) {
+                const boxId = btn.dataset.id;
+                const color = btn.dataset.color;
+                let boxEl = document.getElementById(boxId);
+
+                if (!boxEl && visible) {
+                    // 建立矩形框
+                    boxEl = document.createElement('div');
+                    boxEl.id = boxId;
+                    boxEl.style.position = 'absolute';
+                    boxEl.style.border = `3px solid ${color}`;
+                    boxEl.style.backgroundColor = `${color}40`; // 25% 透明度作為背景
+                    boxEl.style.boxSizing = 'border-box';
+                    boxEl.style.borderRadius = '4px';
+                    boxEl.style.boxShadow = `0 0 10px ${color}80`;
+                    const label = document.createElement('span');
+                    label.className = 'box-label';
+                    label.style.backgroundColor = color;
+                    label.textContent = btn.dataset.index;
+                    boxEl.appendChild(label);
+                    placeBox(boxEl, btn.dataset.box);
+                    boxOverlay.appendChild(boxEl);
+                }
+                if (boxEl) boxEl.style.display = visible ? 'block' : 'none';
+
+                btn.innerText = `${visible ? '隱藏' : '顯示'}缺失範圍 ${btn.dataset.index}`;
+                btn.style.backgroundColor = visible ? color : color + '20'; // 20% 透明度
+                btn.style.color = visible ? '#fff' : color;
+            }
+
+            function isBoxVisible(btn) {
+                const boxEl = document.getElementById(btn.dataset.id);
+                return !!boxEl && boxEl.style.display !== 'none';
+            }
+
+            // 處理顯示/隱藏缺失範圍按鈕點擊
+            analysisResult.addEventListener('click', (e) => {
+                const btn = e.target.closest('.toggle-box-btn');
+                if (!btn) return;
+                setBoxVisible(btn, !isBoxVisible(btn));
+            });
+
+            // 一次顯示或隱藏全部缺失範圍
+            showAllBtn.addEventListener('click', () => {
+                const buttons = [...analysisResult.querySelectorAll('.toggle-box-btn')];
+                const show = !buttons.every(isBoxVisible);
+                buttons.forEach(btn => setBoxVisible(btn, show));
+                showAllBtn.innerText = show ? '隱藏全部範圍' : '顯示全部範圍';
+            });
+
+            // 視窗縮放時重新計算已顯示框的位置
+            window.addEventListener('resize', () => {
+                document.querySelectorAll('#boxOverlay > div').forEach(boxEl => {
+                    const btn = document.querySelector(`button[data-id="${boxEl.id}"]`);
+                    if (btn) placeBox(boxEl, btn.dataset.box);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
