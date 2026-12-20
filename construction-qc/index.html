@@ -30,25 +30,41 @@
         <!-- 上方：OpenRouter 連線設定 -->
         <details id="settingsPanel" class="w-full bg-gray-50 rounded-xl px-5 py-3 text-sm text-gray-600">
             <summary class="cursor-pointer font-semibold text-gray-700 select-none">
-                連線設定（OpenRouter）<span id="settingsStatus" class="ml-2 text-xs font-normal text-gray-400"></span>
+                連線設定（OpenRouter／Gemini）<span id="settingsStatus" class="ml-2 text-xs font-normal text-gray-400"></span>
             </summary>
             <div class="mt-3 flex flex-col gap-3">
+                <label class="flex flex-col gap-1">
+                    <span>分析服務</span>
+                    <select id="providerSelect" class="border border-gray-300 rounded-lg px-3 py-2 bg-white">
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="gemini">Gemini</option>
+                        <option value="auto">自動備援：OpenRouter → Gemini</option>
+                        <option value="auto-gemini">自動備援：Gemini → OpenRouter</option>
+                    </select>
+                </label>
                 <label class="flex flex-col gap-1">
                     <span>OpenRouter API 金鑰（僅儲存在本機瀏覽器）</span>
                     <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-or-..." class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
                 </label>
                 <label class="flex flex-col gap-1">
-                    <span>影像辨識模型</span>
+                    <span>OpenRouter 影像模型（自動備援只用免費路由與免費模型）</span>
                     <select id="modelSelect" class="border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
                         <option value="auto">自動選擇免費影像模型（載入模型清單中…）</option>
                     </select>
                 </label>
+                <label class="flex flex-col gap-1">
+                    <span>Gemini API 金鑰（Google AI Studio）</span>
+                    <input id="geminiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="輸入 Gemini API 金鑰" class="border border-gray-300 rounded-lg px-3 py-2">
+                </label>
+                <p class="text-xs text-gray-500">Gemini 使用 Gemini 3.1 Flash-Lite。額度與費用依 Google 專案設定。</p>
                 <div class="flex flex-wrap gap-2">
                     <button id="saveSettingsBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-5 rounded-full shadow transition-all duration-300 text-sm">儲存設定</button>
-                    <button id="testConnectionBtn" type="button" class="bg-white border border-indigo-300 text-indigo-700 font-semibold py-2 px-4 rounded-full">測試連線</button>
-                    <button id="clearKeyBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-5 rounded-full shadow transition-all duration-300 text-sm">清除金鑰</button>
+                    <button id="testConnectionBtn" type="button" class="bg-white border border-indigo-300 text-indigo-700 font-semibold py-2 px-4 rounded-full">測試 OpenRouter</button>
+                    <button id="testGeminiBtn" type="button" class="bg-white border border-indigo-300 text-indigo-700 font-semibold py-2 px-4 rounded-full">測試 Gemini</button>
+                    <button id="clearKeyBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-5 rounded-full shadow transition-all duration-300 text-sm">清除 OpenRouter</button>
+                    <button id="clearGeminiBtn" type="button" class="bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-full">清除 Gemini</button>
                 </div>
-                <p class="text-xs text-gray-500">測試只使用程式產生的測試圖與免費模型，不會上傳你選的照片。正式分析會將圖片傳到 OpenRouter，請勿上傳機敏照片。</p>
+                <p class="text-xs text-gray-500">測試只送內建測試圖。金鑰儲存在此瀏覽器，並且只傳給對應服務。自動備援時，同一張待分析的照片可能送到兩家服務。請勿上傳機敏照片。</p>
                 <p id="connectionFeedback" role="status" aria-live="polite" class="text-sm whitespace-pre-line"></p>
             </div>
         </details>
@@ -144,11 +160,20 @@
             let imageFile = null;
             const testConnectionBtn = document.getElementById('testConnectionBtn');
             const connectionFeedback = document.getElementById('connectionFeedback');
+            const providerSelect = document.getElementById('providerSelect');
+            const geminiKeyInput = document.getElementById('geminiKeyInput');
+            const testGeminiBtn = document.getElementById('testGeminiBtn');
+            const clearGeminiBtn = document.getElementById('clearGeminiBtn');
 
             // OpenRouter 端點
             const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
             const KEY_STORAGE = "qc_openrouter_key";
             const MODEL_STORAGE = "qc_openrouter_model";
+            const GEMINI_STORAGE = "qc_gemini_key";
+            const PROVIDER_STORAGE = "qc_api_service";
+            const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
+            const GEMINI_MODEL = "gemini-3.1-flash-lite";
+            const providerNames = { openrouter: 'OpenRouter', gemini: 'Gemini' };
 
             // 自動選擇只用「免費」且可辨識影像的模型；Gemini／Gemma 與 Qwen-VL 原生支援 0–1000 框選座標，故排在最前
             const PREFERRED_MODELS = [
@@ -180,18 +205,26 @@
 
             const normalizeKey = value => value.trim().replace(/^Bearer\s+/i, '').trim();
             let apiKey = normalizeKey(storageGet(KEY_STORAGE));
+            let geminiKey = normalizeKey(storageGet(GEMINI_STORAGE));
+            const serviceModes = ['openrouter', 'gemini', 'auto', 'auto-gemini'];
+            let savedProvider = storageGet(PROVIDER_STORAGE);
+            if (!serviceModes.includes(savedProvider)) savedProvider = 'openrouter';
             apiKeyInput.value = apiKey;
+            geminiKeyInput.value = geminiKey;
+            providerSelect.value = savedProvider;
 
             function updateSettingsStatus() {
-                const model = modelSelect.value === 'auto' ? '自動選擇' : modelSelect.value;
-                settingsStatus.textContent = apiKey ? `已儲存金鑰｜模型：${model}` : '尚未設定金鑰';
+                const openReady = apiKey ? '已儲存' : '未設定';
+                const geminiReady = geminiKey ? '已儲存' : '未設定';
+                settingsStatus.textContent = `OpenRouter ${openReady}｜Gemini ${geminiReady}`;
             }
-            if (!apiKey) settingsPanel.open = true;
+            updateSettingsStatus();
+            if (!apiKey && !geminiKey) settingsPanel.open = true;
 
             // 取得 OpenRouter 模型清單並篩選可辨識影像者
             async function loadVisionModels() {
                 try {
-                    const { response, result } = await fetchRouter('/models', {}, 7000);
+                    const { response, result } = await fetchApi(OPENROUTER_BASE + '/models', {}, 7000);
                     if (!response.ok) throw new Error(response.status);
                     const { data } = result;
                     visionModels = (data || []).filter(m => {
@@ -240,17 +273,28 @@
 
             saveSettingsBtn.addEventListener('click', () => {
                 apiKey = normalizeKey(apiKeyInput.value);
+                geminiKey = normalizeKey(geminiKeyInput.value);
+                savedProvider = providerSelect.value;
+                storageSet(GEMINI_STORAGE, geminiKey);
+                storageSet(PROVIDER_STORAGE, savedProvider);
                 connectionFeedback.textContent = '';
                 modelChanged = true;
                 storageSet(KEY_STORAGE, apiKey);
                 storageSet(MODEL_STORAGE, modelSelect.value === 'auto' ? '' : modelSelect.value);
                 updateSettingsStatus();
-                settingsPanel.open = !apiKey;
+                settingsPanel.open = !providerOrder(savedProvider, {openrouter: apiKey, gemini: geminiKey}).length;
             });
             clearKeyBtn.addEventListener('click', () => {
                 apiKey = '';
                 apiKeyInput.value = '';
                 storageSet(KEY_STORAGE, '');
+                connectionFeedback.textContent = '';
+                updateSettingsStatus();
+            });
+            clearGeminiBtn.addEventListener('click', () => {
+                geminiKey = '';
+                geminiKeyInput.value = '';
+                storageSet(GEMINI_STORAGE, '');
                 connectionFeedback.textContent = '';
                 updateSettingsStatus();
             });
@@ -357,11 +401,11 @@
                 }
             });
 
-            async function fetchRouter(path, options, timeout = 25000) {
+            async function fetchApi(url, options, timeout = 25000) {
                 const abort = new AbortController();
                 const timer = setTimeout(() => abort.abort(), timeout);
                 try {
-                    const response = await fetch(OPENROUTER_BASE + path, {
+                    const response = await fetch(url, {
                         ...options, cache: 'no-store', redirect: 'error', signal: abort.signal
                     });
                     const result = await response.json().catch(error => {
@@ -380,15 +424,25 @@
             function checkResponse(response, result) {
                 if (response.ok && !result.error) return;
                 const status = !response.ok ? response.status : Number(result.error?.code) || 502;
-                throw Object.assign(new Error('OpenRouter HTTP ' + status), { status });
+                const reason = result.error?.details?.find?.(detail => detail.reason === 'API_KEY_INVALID')?.reason;
+                const source = result.error?.metadata?.limit_source;
+                throw Object.assign(new Error('API HTTP ' + status), { status, reason, source });
             }
 
-            function explainError(error) {
+            function explainError(error, provider = 'openrouter') {
+                if (error.failures) return error.failures.map(({service, error: cause}) =>
+                    providerNames[service] + '：' + explainError(cause, service)).join('／');
+                const name = providerNames[provider];
+                if (error.kind === 'blocked') return name + ' 拒絕處理此圖片或內容，未切換服務。';
+                if (error.reason === 'API_KEY_INVALID') return 'Gemini 金鑰無效。請到 Google AI Studio 檢查或更換。';
+                if (error.status === 429 && provider === 'gemini') return 'Gemini 專案或模型暫時達到配額或流量限制（HTTP 429）。請到 Google AI Studio 查看用量。';
+                if (error.status === 429 && error.source === 'upstream_provider_shared_pool') return '上游免費模型的共用流量已滿，不代表你的金鑰已用完（HTTP 429）。';
+                if (error.status === 429 && error.source === 'openrouter_free_tier_per_minute') return 'OpenRouter 免費請求達到每分鐘上限，請稍後再試（HTTP 429）。';
                 const message = {
-                    400: '模型無法處理此請求。請使用 JPG、PNG 或 WebP，或切回「自動選擇免費影像模型」。',
-                    401: 'OpenRouter 不接受這組金鑰。請在 OpenRouter 的 API Keys 頁面確認金鑰有效，再貼回這裡儲存。',
-                    402: '帳戶或金鑰額度不足。請確認 OpenRouter 額度及金鑰上限。',
-                    403: 'OpenRouter 拒絕這次請求。請檢查金鑰權限、使用上限或帳戶設定。',
+                    400: '模型無法處理此請求。請使用 JPG、PNG 或 WebP，並確認所選服務設定。',
+                    401: name + ' 不接受這組金鑰。請確認金鑰有效，再貼回這裡儲存。',
+                    402: '帳戶或金鑰額度不足。請確認 ' + name + ' 的額度及金鑰上限。',
+                    403: name + ' 拒絕這次請求。請檢查金鑰權限、使用上限或帳戶設定。',
                     404: '目前沒有符合條件的模型服務。請稍後再試，或選另一個可用的影像模型。',
                     413: '圖片太大。請縮小圖片再試。',
                     429: '免費模型或帳戶目前達到流量限制。請稍後再試。',
@@ -396,15 +450,15 @@
                     503: '符合條件的模型目前忙碌。請稍後再試。'
                 }[error.status];
                 if (message) return message + '（HTTP ' + error.status + '）';
-                if (error.kind === 'timeout') return 'OpenRouter 回應逾時。請稍後再試。';
-                if (error.kind === 'network') return '瀏覽器連不到 OpenRouter。請確認網路，或換另一個網路／用 Chrome 直接開啟再試。';
+                if (error.kind === 'timeout') return name + ' 回應逾時。請稍後再試。';
+                if (error.kind === 'network') return '瀏覽器連不到 ' + name + '。請確認網路，或用 Chrome 直接開啟再試。';
                 if (error.kind === 'image') return '無法讀取這張照片。請改用 JPG、PNG 或 WebP 再上傳。';
-                if (error.kind === 'empty') return '模型未回傳分析內容，請重試或改用另一個影像模型。';
+                if (error.kind === 'empty') return '模型沒有回傳分析內容。請重試或改用另一個服務。';
                 return '目前未能完成請求，請重試。' + (error.status ? '（HTTP ' + error.status + '）' : '');
             }
 
             async function requestAnalysis(key, model, promptText, imageDataUrl) {
-                const { response, result } = await fetchRouter('/chat/completions', {
+                const { response, result } = await fetchApi(OPENROUTER_BASE + '/chat/completions', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
                     body: JSON.stringify({
@@ -419,14 +473,17 @@
                 const choice = result?.choices?.[0];
                 const content = choice?.message?.content;
                 const text = typeof content === 'string' ? content.trim() : '';
-                if (!text || ['error', 'content_filter'].includes(choice?.finish_reason)) {
+                if (choice?.finish_reason === 'content_filter') {
+                    throw Object.assign(new Error('blocked'), { kind: 'blocked' });
+                }
+                if (!text || choice?.finish_reason === 'error') {
                     throw Object.assign(new Error('empty'), { kind: 'empty' });
                 }
-                return { text, model: typeof result.model === 'string' ? result.model : model };
+                return { text, model: typeof result.model === 'string' ? result.model : model, provider: 'openrouter' };
             }
 
-            async function analyzeWithFallback(key, mode, prompt, dataUrl, report = () => {}) {
-                const candidates = mode === 'auto' ? autoCandidates.slice(0, MAX_CANDIDATES) : [mode];
+            async function analyzeWithFallback(key, mode, prompt, dataUrl, report = () => {}, maxCandidates = MAX_CANDIDATES) {
+                const candidates = mode === 'auto' ? autoCandidates.slice(0, maxCandidates) : [mode];
                 let lastError;
                 let rateLimitedError;
                 for (const model of candidates) {
@@ -436,55 +493,122 @@
                     } catch (error) {
                         lastError = error;
                         if (error.status === 429) rateLimitedError = error;
-                        if (error.kind === 'network' || [401, 402, 403, 413].includes(error.status)) throw error;
+                        if (['network','blocked'].includes(error.kind) || [401, 402, 403, 413].includes(error.status)) throw error;
                     }
                 }
                 throw rateLimitedError || lastError;
             }
 
-            testConnectionBtn.addEventListener('click', async () => {
-                const key = normalizeKey(apiKeyInput.value);
+            function providerOrder(mode, keys) {
+                const order = mode === 'auto' ? ['openrouter','gemini'] :
+                    mode === 'auto-gemini' ? ['gemini','openrouter'] : [mode];
+                return order.filter(service => keys[service]);
+            }
+
+            async function requestGemini(key, promptText, imageDataUrl) {
+                const match = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(imageDataUrl);
+                if (!match) throw Object.assign(new Error('image'), { kind: 'image' });
+                const { response, result } = await fetchApi(GEMINI_BASE + '/models/' + GEMINI_MODEL + ':generateContent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [
+                            { text: promptText },
+                            { inline_data: { mime_type: match[1], data: match[2] } }
+                        ] }],
+                        generationConfig: { temperature: 0.2 }
+                    })
+                });
+                checkResponse(response, result);
+                const choice = result.candidates?.[0];
+                if (result.promptFeedback?.blockReason || ['SAFETY','RECITATION','BLOCKLIST','PROHIBITED_CONTENT','SPII','IMAGE_SAFETY','IMAGE_PROHIBITED_CONTENT'].includes(choice?.finishReason)) {
+                    throw Object.assign(new Error('blocked'), { kind: 'blocked' });
+                }
+                const text = (choice?.content?.parts || [])
+                    .filter(part => !part.thought && typeof part.text === 'string').map(part => part.text).join('').trim();
+                if (!text) throw Object.assign(new Error('empty'), { kind: 'empty' });
+                return { text, model: result.modelVersion || GEMINI_MODEL, provider: 'gemini' };
+            }
+
+            async function analyzeUsingServices(serviceMode, keys, model, prompt, dataUrl, report) {
+                const order = providerOrder(serviceMode, keys);
+                const failures = [];
+                for (const service of order) {
+                    const notify = () => report(providerNames[service], failures.length > 0);
+                    try {
+                        if (service === 'gemini') {
+                            notify();
+                            return await requestGemini(keys.gemini, prompt, dataUrl);
+                        }
+                        // 自動備援不能曖昧地使用使用者先前選的付費模型。
+                        const route = serviceMode === 'openrouter' ? model : 'auto';
+                        const max = order.length > 1 && failures.length === 0 ? 1 : MAX_CANDIDATES;
+                        return await analyzeWithFallback(keys.openrouter, route, prompt, dataUrl, notify, max);
+                    } catch (error) {
+                        failures.push({service, error});
+                        const canSwitch = [429,404,408].includes(error.status) || error.status >= 500
+                            || ['timeout','network','empty'].includes(error.kind);
+                        if (!canSwitch) break;
+                    }
+                }
+                throw Object.assign(new Error('analysis'), { failures });
+            }
+
+            function createTestImage() {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, 128, 128);
+                ctx.fillStyle = '#1565c0';
+                ctx.fillRect(32, 32, 64, 64);
+                return canvas.toDataURL('image/png');
+            }
+
+            async function testConnection(service) {
+                const open = service === 'openrouter';
+                const name = providerNames[service];
+                const input = open ? apiKeyInput : geminiKeyInput;
+                const key = normalizeKey(input.value);
                 if (!key) {
-                    connectionFeedback.textContent = '請先輸入 OpenRouter API 金鑰。';
-                    apiKeyInput.focus();
+                    connectionFeedback.textContent = '請先輸入 ' + name + ' API 金鑰。';
+                    input.focus();
                     return;
                 }
-                testConnectionBtn.disabled = true;
-                connectionFeedback.textContent = '正在確認金鑰…';
+                testConnectionBtn.disabled = testGeminiBtn.disabled = true;
+                connectionFeedback.textContent = '正在測試 ' + name + '…';
                 let keyVerified = false;
                 try {
-                    const { response, result } = await fetchRouter('/key', {
-                        headers: { Authorization: 'Bearer ' + key }
-                    }, 7000);
-                    checkResponse(response, result);
-                    if (!result.data || typeof result.data !== 'object') {
-                        throw Object.assign(new Error('empty'), { kind: 'empty' });
+                    if (open) {
+                        const { response, result } = await fetchApi(OPENROUTER_BASE + '/key', {
+                            headers: { Authorization: 'Bearer ' + key }
+                        }, 7000);
+                        checkResponse(response, result);
+                        if (!result.data || typeof result.data !== 'object') {
+                            throw Object.assign(new Error('empty'), { kind: 'empty' });
+                        }
+                        keyVerified = true;
                     }
-                    keyVerified = true;
-                    connectionFeedback.textContent = '金鑰有效，正在以內建測試圖驗證免費影像模型…';
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 128;
-                    canvas.height = 128;
-                    const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#fff';
-                    ctx.fillRect(0, 0, 128, 128);
-                    ctx.fillStyle = '#1565c0';
-                    ctx.fillRect(32, 32, 64, 64);
-                    const outcome = await analyzeWithFallback(key, 'auto',
-                        'What color is the central square? Reply in one word.', canvas.toDataURL('image/png'));
+                    const dataUrl = createTestImage();
+                    const prompt = 'What color is the central square? Reply in one word.';
+                    const outcome = open ? await analyzeWithFallback(key, 'auto', prompt, dataUrl, undefined, 1)
+                        : await requestGemini(key, prompt, dataUrl);
                     if (!/\bblue\b|藍|蓝/i.test(outcome.text)) {
                         throw Object.assign(new Error('unexpected test result'), { kind: 'test' });
                     }
-                    connectionFeedback.textContent = '連線成功：免費影像模型已辨識測試圖中的藍色方塊。'
-                        + (key !== apiKey ? ' 記得按「儲存設定」以使用這組金鑰。' : '')
+                    connectionFeedback.textContent = name + ' 連線成功：已辨識內建測試圖中的藍色方塊。'
+                        + (key !== (open ? apiKey : geminiKey) ? ' 記得按「儲存設定」。' : '')
                         + '\n模型：' + outcome.model;
                 } catch (error) {
-                    connectionFeedback.textContent = (keyVerified ? '金鑰有效，但免費影像測試未通過：' : '連線測試未通過：')
-                        + (error.kind === 'test' ? '模型未正確辨識測試圖，請重試。' : explainError(error));
+                    connectionFeedback.textContent = name + (keyVerified ? ' 金鑰有效，但免費影像測試未通過：' : ' 測試未通過：')
+                        + (error.kind === 'test' ? '未正確辨識測試圖，請重試。' : explainError(error, service));
                 } finally {
-                    testConnectionBtn.disabled = false;
+                    testConnectionBtn.disabled = testGeminiBtn.disabled = false;
                 }
-            });
+            }
+
+            testConnectionBtn.addEventListener('click', () => testConnection('openrouter'));
+            testGeminiBtn.addEventListener('click', () => testConnection('gemini'));
 
             // 模型回覆只當文字處理，不載入其中的網頁標記或外部內容。
             function renderAnalysis(text) {
@@ -527,10 +651,12 @@
                 if (!imageFile) {
                     return;
                 }
-                if (!apiKey) {
+                const keys = { openrouter: apiKey, gemini: geminiKey };
+                const serviceMode = savedProvider;
+                if (!providerOrder(serviceMode, keys).length) {
                     settingsPanel.open = true;
-                    apiKeyInput.focus();
-                    analysisResult.innerHTML = `<p class="text-red-500">請先於上方「連線設定」輸入 OpenRouter API 金鑰並儲存。</p>`;
+                    (serviceMode === 'gemini' || serviceMode === 'auto-gemini' ? geminiKeyInput : apiKeyInput).focus();
+                    analysisResult.textContent = '請先於上方「連線設定」填入所選服務的 API 金鑰，再按「儲存設定」。';
                     initialMessage.classList.add('hidden');
                     analysisResult.classList.remove('hidden');
                     return;
@@ -548,7 +674,6 @@
                 uploadBtn.disabled = captureBtn.disabled = true;
 
                 // 讀取圖片並轉換為 Base64 字串
-                const key = apiKey;
                 const mode = modelSelect.value;
                 const file = imageFile;
                 const reader = new FileReader();
@@ -574,13 +699,15 @@
                     請以 Markdown 格式呈現，不要包含任何前言或結尾文字。若有多個缺失，請分別列出並提供對應的座標。
                     `;
 
-                    const outcome = await analyzeWithFallback(key, mode, promptText, imageDataUrl, model => {
-                        loadingText.textContent = `正在分析圖片，請稍候…（${model}）`;
+                    let usedBackup = false;
+                    const outcome = await analyzeUsingServices(serviceMode, keys, mode, promptText, imageDataUrl, (name, switched) => {
+                        usedBackup = switched;
+                        loadingText.textContent = switched ? `已切換到 ${name}，正在分析…` : `正在透過 ${name} 分析圖片…`;
                     });
                     if (imageFile !== file) return;
                     renderAnalysis(outcome.text);
                     analysisResult.classList.remove('hidden');
-                    modelUsed.textContent = `分析模型：${outcome.model}（經 OpenRouter）｜AI 輔助辨識結果，請由專業人員現場複核`;
+                    modelUsed.textContent = `分析服務：${providerNames[outcome.provider]}${usedBackup ? '（已自動備援）' : ''}｜模型：${outcome.model}｜請由專業人員現場複核`;
                     modelUsed.classList.remove('hidden');
                     copyBtn.classList.remove('hidden');
                     if (boxCounter > 0) showAllBtn.classList.remove('hidden');
@@ -588,7 +715,7 @@
                     if (imageFile !== file) return;
                     analysisResult.textContent = '分析失敗：' + explainError(error);
                     analysisResult.classList.remove('hidden');
-                    if (error.status === 401) settingsPanel.open = true;
+                    if (error.failures?.some(({error: cause}) => cause.status === 401 || cause.reason === 'API_KEY_INVALID')) settingsPanel.open = true;
                 } finally {
                     loadingIndicator.classList.add('hidden');
                     loadingText.textContent = '正在分析圖片，請稍候...';
