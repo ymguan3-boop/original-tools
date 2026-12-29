@@ -199,10 +199,10 @@ jobs:
           PY
           # mobile remote assist frontend; signaling and token issuance remain server-side
           cp -r mobile-remote-assist/* deploy/mobile-remote-assist/
-          # NearCast: deploy only the public guide, notices and two verified Android packages.
+          # NearCast: deploy only the public guide, notices and verified Android packages for 1.3 and 1.4.
           mkdir -p deploy/nc/apk
           cp nc/index.html nc/NOTICES.txt deploy/nc/
-          cp nc/apk/NearCast-1.3-Phone.apk nc/apk/NearCast-1.3-TV.apk nc/apk/SHA256SUMS.txt deploy/nc/apk/
+          cp nc/apk/NearCast-1.3-Phone.apk nc/apk/NearCast-1.3-TV.apk nc/apk/NearCast-1.4-Phone.apk nc/apk/NearCast-1.4-TV.apk nc/apk/SHA256SUMS.txt deploy/nc/apk/
           (cd deploy/nc/apk && sha256sum --strict -c SHA256SUMS.txt)
           # image-audit built assets (base: /original-tools/image-audit/)
           cp -r image-audit/dist/* deploy/image-audit/

@@ -106,6 +106,7 @@
       code{font-size:.85rem}dt{font-size:.91rem}.bar{gap:.3rem}
     }
     @media(max-width:385px){.device{gap:.6rem}.device-title{font-size:1.02rem}.device-icon{width:2.45rem;padding:.45rem}.down{display:none}.device{grid-template-columns:auto 1fr}.meta{font-size:.76rem}header .links{gap:.63rem}.brand{font-size:1.1rem}}
+    .history a{color:var(--mint);text-decoration:underline;text-underline-offset:.22em} .history{line-height:2}
   </style>
 </head>
 <body>
@@ -122,9 +123,9 @@
       <div class="hero">
         <div class="eyebrow">ANDROID　 /　 區網螢幕投放</div>
         <h1>把手機畫面投到大螢幕</h1>
-        <p>在電腦或電視開啟接收頁，再用手機的「映伴」掃碼。<br class="wide">兩端連上同一個 Wi-Fi，筆電免安裝。</p>
+        <p>用手機掃碼，或輸入六位數。附近電視可直接點選。<br class="wide">兩端連上同一個 Wi-Fi，筆電免安裝。</p>
         <a class="cta" id="receive" href="https://nc-tv.kyo1216kimo.chatgpt.site/" referrerpolicy="no-referrer" rel="noreferrer" autofocus>
-          網址投放 <span>開啟 QR Code</span>
+          網址投放 <span>QR Code 或六位碼</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
         <span class="host">前往接收頁　<bdi>nc-tv.kyo1216kimo.chatgpt.site</bdi></span>
@@ -143,20 +144,20 @@
 </svg>
     </div>
     <section aria-labelledby="downloads">
-      <div class="bar"><h2 id="downloads">下載映伴</h2><span>1.3.0　·　Android 8.0 以上</span></div>
+      <div class="bar"><h2 id="downloads">下載映伴</h2><span>1.4.0　·　Android 8.0 以上</span></div>
       <div class="devices">
-        <a id="phone" class="device" href="./apk/NearCast-1.3-Phone.apk" download="NearCast-1.3-Phone.apk">
+        <a id="phone" class="device" href="./apk/NearCast-1.4-Phone.apk" download="NearCast-1.4-Phone.apk">
           <svg class="device-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="2.5" width="18" height="31" rx="4"/><path d="M16 29.2h4M15.8 6h4.4"/></svg>
-          <span><span class="device-title">下載 Android 手機版 APK</span><span class="meta">傳送畫面　·　23.26&nbsp;MB</span></span>
+          <span><span class="device-title">下載 Android 手機版 APK</span><span class="meta">傳送畫面　·　23.28&nbsp;MB</span></span>
           <svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
         </a>
-        <a id="tv" class="device" href="./apk/NearCast-1.3-TV.apk" download="NearCast-1.3-TV.apk">
+        <a id="tv" class="device" href="./apk/NearCast-1.4-TV.apk" download="NearCast-1.4-TV.apk">
           <svg class="device-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="2.5" y="6" width="31" height="21" rx="3"/><path d="M18 27v4m-7 0h14M15 12l7 4.5-7 4.5z"/></svg>
-          <span><span class="device-title">下載 Android TV 版 APK</span><span class="meta">接收畫面　·　82.62&nbsp;KB</span></span>
+          <span><span class="device-title">下載 Android TV 版 APK</span><span class="meta">接收畫面　·　86.72&nbsp;KB</span></span>
           <svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
         </a>
       </div>
-      <div class="note"><span>已安裝映伴 1.2？手機版可直接更新。</span><a href="#verify">檢查檔案與 SHA-256 ↓</a></div>
+      <div class="note"><span>已安裝 1.3？可直接更新，無須解除安裝。</span><a href="#verify">檢查檔案與 SHA-256 ↓</a></div>
     </section>
     <section id="guide" aria-labelledby="help">
       <div class="bar"><h2 id="help">使用說明</h2><span>選擇下方項目展開</span></div>
@@ -166,8 +167,9 @@
           <ol>
             <li>在電腦或電視瀏覽器的<strong>網址列</strong>輸入 <a href="https://ymguan3-boop.github.io/original-tools/nc/">ymguan3-boop.github.io/original-tools/nc/</a>。請勿輸入 Google 搜尋框。建議加入書籤。</li>
             <li>按「網址投放」前往 <a href="https://nc-tv.kyo1216kimo.chatgpt.site/" rel="noreferrer">https://nc-tv.kyo1216kimo.chatgpt.site/</a>。確認網址正確且無憑證警告，等待接收頁顯示 QR Code。</li>
-            <li>在 Android 手機開啟映伴，選「掃描配對」並允許相機，掃描眼前的 QR Code。也可選「手動配對」，IP 留空，輸入網頁的 20 碼。兩分鐘內未配對，請更新配對碼。</li>
-            <li>核對手機提示的接收網址，選「區網直連」。確認接收頁識別碼，輸入該頁的六位數，按「核對並授權」，再依 Android 提示選擇分享範圍。若不是你發起的連線，請取消。</li>
+            <li><strong>免掃碼</strong>　手機點「網頁六位碼」，輸入畫面上的六位數，開頭的 0 請保留。比對兩邊新出現的安全碼。只有完全相同時，先在網頁按「安全碼相同，允許」，再在手機按「相同，連線」。</li>
+            <li><strong>掃碼</strong>　手機點「掃描配對」，允許相機後掃描 QR Code，核對網站並選「區網直連」。核對識別碼，將接收頁顯示的六位數輸入手機。舊版手機可在網頁選「舊版 20 碼」。</li>
+            <li>確認這是自己發起的連線，再依 Android 提示授權分享。邀請兩分鐘後失效，碼錯、逾時或被領取時請重新配對。若出現不明要求，請拒絕並換碼。</li>
           </ol>
           <p>建議使用新版 Chrome 或 Edge。配對時需要網際網路，影音透過區網 WebRTC 直連。請勿公開 QR Code 或配對碼。</p>
         </div>
@@ -175,17 +177,22 @@
       <details>
         <summary>手機安裝、更新與未知來源提醒</summary>
         <div class="answer">
-          <p>下載「手機版 APK」，確認檔名及下方 SHA-256，點開檔案，依畫面選「安裝」或「更新」。原有同簽章的映伴 1.2 可直接更新，不必先移除。</p>
+          <p>下載「手機版 APK」，確認檔名及下方 SHA-256，點開檔案，依畫面選「安裝」或「更新」。原有同簽章的映伴 1.2 或 1.3 可直接更新，不必先移除。</p>
           <p>若 Android 顯示「不允許安裝未知應用程式」，請先確認裝置政策允許，再按「設定」，只為開啟 APK 的那個來源手動開啟「允許來自這個來源」。瀏覽器和檔案管理員的權限各自獨立。回到安裝畫面繼續，完成後可關閉該權限。</p>
           <p>安裝結果由系統顯示。點「開啟」後，手機首次啟動會顯示「映伴安裝完成」或「映伴更新完成」，同版本不會重複提示。</p>
         </div>
       </details>
       <details>
-        <summary>安裝映伴 TV，掃描電視 QR Code</summary>
+        <summary>安裝映伴 TV，從附近電視選取或掃碼</summary>
         <div class="answer">
           <p>用電視瀏覽器下載「Android TV 版 APK」，或用電腦下載後，透過可用且獲准的隨身碟或檔案傳輸方式放到電視。從電視檔案管理員開啟，確認來源並依系統提示允許安裝。部分電視禁止自行安裝。</p>
-          <p>電視開啟「映伴 TV」。手機掃描電視上的 QR Code，或手動輸入<strong>電視 IP 與 20 碼</strong>。過期時按遙控器確定鍵更新。核對手機 IP 後選「允許連線」，再由手機同意 Android 分享。播放時自動全螢幕，按電視返回鍵可停止。</p>
-          <p>原生接收不需要外網或 Chromecast。TV 版只負責接收，可與手機版並存。</p>
+          <ol>
+            <li>開啟「映伴 TV」。手機在「附近電視與電腦」直接點選該台映伴 TV，無需輸入 IP。</li>
+            <li>用電視遙控器選「允許連線」，手機輸入電視這時才會顯示的六位數。也可以直接掃電視的 QR Code，電視端仍需允許。</li>
+            <li>手機確認 Android 分享範圍。播放時會自動全螢幕，按電視返回鍵可停止。</li>
+          </ol>
+          <p>找不到電視時，請先確認兩端可以互通，過期按遙控器確定鍵更新。也能點「進階 · 手動 IP」輸入完整私人位址，預設連接埠 48652。IPv6 指定埠時使用 [位址]:埠。舊版手機可在電視選「舊版手機 · 顯示 20 碼」。</p>
+          <p>TV 版只負責接收，可與手機版並存。它使用 Android 內建 MediaCodec 解碼、AudioTrack 播音，不含手機擷取與 WebRTC 原生函式庫，所以檔案小。1.3 版為 82,624 位元組，1.4 版為 86,720 位元組。支援離線接收，不需要 Chromecast。</p>
         </div>
       </details>
       <details>
@@ -207,8 +214,9 @@
       <details>
         <summary>相容性、隱私與實測範圍</summary>
         <div class="answer">
-          <p>投放前請隱藏敏感通知。Android 10 以上可選內部音訊，需來源 App 允許擷取。受保護內容可能黑畫面或無聲。沒有跨網影音中繼。若遇憑證警告請停止，若公司網路或裝置政策限制連線，請洽管理員。</p>
-          <p>兩台 Android 12 模擬器已驗證安裝及原生直連，離線網址另經 Chromium 接收實際擷取畫面。固定網址的 QR Code 與配對服務已驗證，正式 APK 到固定網址的完整 WebRTC 投放仍待確認。尚未實測實體手機與 TV、Edge、硬體熱點、公司網路或兩小時連續播放。</p>
+          <p>投放前請隱藏敏感通知。Android 10 以上可選內部音訊，需來源 App 允許擷取。受保護內容可能黑畫面或無聲。本版未啟用跨網中繼。若遇憑證警告請停止，若公司網路或裝置政策限制連線，請洽管理員。</p>
+          <p>映伴已有獨立 LiveKit 專案，正式服務的免費額度和後端憑證仍待核實。公開站只負責配對，未提供跨網轉送。本機測試 LiveKit SFU 使用合成影音，不能代表正式版跨網投放。</p>
+          <p>兩台 Android 12 模擬器已驗證附近裝置、六位數配對、系統授權、TV 版接收畫面、旋轉、短暫斷線後恢復、暫停與繼續。測試使用相容模式，曾發生延遲和音訊緩衝不足。Android TV 模擬器另測過啟動與配對畫面。正式接收網站已驗證 QR 和六位碼配對流程。正式 APK 到固定網址的完整 WebRTC 影像、實體手機與電視、Edge、硬體熱點、機關網路及連續兩小時播放仍待驗證。</p>
         </div>
       </details>
     </section>
@@ -216,11 +224,12 @@
       <div class="bar"><h2 id="integrity">檔案校驗</h2><a href="./apk/SHA256SUMS.txt" download>下載 SHA-256 清單</a></div>
       <p>安裝前請確認名稱、大小及 SHA-256。若校驗值不符，請勿安裝。</p>
       <dl>
-        <dt>手機版　·　NearCast-1.3-Phone.apk　·　23,262,410 位元組</dt>
-        <dd><code>d4a97e64d9a28282f9edb0f0e7481e55c88944e5e92f53627b4001bca5f0ac52</code></dd>
-        <dt>Android TV 版　·　NearCast-1.3-TV.apk　·　82,624 位元組</dt>
-        <dd><code>ad03082cf1f6576428c4614be1d44de821b1539a41dc4eb4d61fc36e2ebc43c2</code></dd>
+        <dt>手機版　·　NearCast-1.4-Phone.apk　·　23,278,794 位元組</dt>
+        <dd><code>3e40d8470b8ac2e6c23391999607ee1bd22c16adc0b7df3c6f5b99b22ab29de5</code></dd>
+        <dt>Android TV 版　·　NearCast-1.4-TV.apk　·　86,720 位元組</dt>
+        <dd><code>edb02f1d2f79efcf0999030a633587ec0e78d73d1a0fd4f478f2b74b86d3cce0</code></dd>
       </dl>
+      <p class="history"><a href="./apk/SHA256SUMS.txt">下載完整 SHA-256 清單</a>　·　保留舊版 1.3　<a href="./apk/NearCast-1.3-Phone.apk" download>手機 APK</a>　<a href="./apk/NearCast-1.3-TV.apk" download>TV APK</a></p>
     </section>
   </main>
   <footer>

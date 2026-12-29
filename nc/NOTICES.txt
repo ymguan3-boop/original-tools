@@ -1,4 +1,4 @@
-映伴 NearCast 1.3.0  授權及第三方聲明
+映伴 NearCast 1.3.0 / 1.4.0  授權及第三方聲明
 
 MIT License
 
