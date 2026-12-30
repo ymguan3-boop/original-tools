@@ -205,6 +205,9 @@ jobs:
           cp nc/apk/NearCast-1.5.1-Phone.apk nc/apk/NearCast-1.5.1-TV.apk nc/apk/SHA256SUMS.txt deploy/nc/apk/
           (cd deploy/nc/apk && sha256sum --strict -c SHA256SUMS.txt)
           cp nc/preview/index.html deploy/nc/preview/
+          # NearCast LAN receiver only. No server files or development tools.
+          mkdir -p deploy/tv
+          cp tv/index.html tv/NOTICES.txt deploy/tv/
           # image-audit built assets (base: /original-tools/image-audit/)
           cp -r image-audit/dist/* deploy/image-audit/
           cp image-audit/shared/docx-export.js deploy/image-audit/docx-export.js
