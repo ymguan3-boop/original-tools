@@ -22,7 +22,7 @@
 | **施工品質缺失檢測助手** | 上傳施工照片，AI 辨識缺失並直接在照片上框出範圍，輸出缺失類型、態樣說明、原因分析、承包廠商缺失評估與改善對策；自動挑選免費影像模型，失敗時依序改用下一個 | [開啟](https://ymguan3-boop.github.io/original-tools/construction-qc/) | 本倉庫 `construction-qc/` |
 
 > QR 與舊版 PDF 工具為純前端；新版 PDF 智慧影音製作系統改為**僅提供 Windows 桌面版 ZIP**，其 HTML 只在使用者電腦的本機服務開啟，不部署新版線上介面。遠端協助工具的靜態前端部署於 GitHub Pages，配對與短效 LiveKit 憑證由既有 Sites 後端安全提供；秘密金鑰不在本倉庫。
-> 映伴 1.4 支援附近電視、掃碼與六位數配對。GitHub Pages 入口提供兩個已簽署的 APK 與操作指南。[網址投放](https://nc-tv.kyo1216kimo.chatgpt.site/) 會開啟獨立接收頁，配對時需網際網路，影音在同一區網內直連。
+> 映伴 1.5.1 是目前最新下載版，提供手機、Android TV APK 與音訊選擇、短測試音、接收診斷。1.5 區網影音已實機確認；1.5.1 已通過簽章核對及音訊單元測試，實機與跨網影音待驗收。[下載與使用說明](https://ymguan3-boop.github.io/original-tools/nc/)。
 > 工程照片 AI 交叉稽核為純前端，相似度判定用的 DINOv2 模型在使用者瀏覽器本機執行（背景執行緒，操作不卡頓），**免 API Key、照片不外傳**；差異說明的文字可選填 OpenRouter 金鑰（存於 localStorage），未填時改用規則模板。
 > 施工品質缺失檢測助手為純前端，需自備 **OpenRouter API 金鑰**（存於瀏覽器 `localStorage`，不上傳本倉庫）。照片僅在按下分析時傳送至 OpenRouter 進行視覺辨識，金鑰與照片都不會經過本站伺服器。
 

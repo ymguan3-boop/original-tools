@@ -1,242 +1,89 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>映伴 NearCast · 手機與 Android TV 下載、網址投放｜原創工具集</title>
-  <meta name="description" content="下載手機與 Android TV 版 APK，或在電視和電腦開啟網址投放。用 Android 手機掃描一次性 QR Code，核對並授權後在同一個區網投放螢幕。">
-  <style>
-    :root{color-scheme:dark;--mint:#72f2d4;--muted:#b4c6da;--violet:#c6b9ff;--line:#31435d;font-size:clamp(16px,1.28vw,38px)}
-    *{box-sizing:border-box}
-    body{margin:0;color:#f5f7ff;font:1rem/1.65 "Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",system-ui,sans-serif}
-    .page{margin:auto;width:90%;max-width:74rem;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
-    header,footer,.brand,.cta,.links,summary{display:flex;align-items:center;gap:.75rem}
-    header,footer{justify-content:space-between;padding:1.35rem 0}
-    .brand{font-weight:750;font-size:1.45rem;line-height:1.1}
-    .brand svg{width:2.6rem}
-    .brand small{letter-spacing:.21em;font-size:.69rem;color:var(--muted);padding-top:.28rem}
-    .intro{display:grid;grid-template-columns:1.22fr 1fr;align-items:center;gap:1.1rem}
-    #art{width:100%;display:block}
-    h1{margin:0 0 .68rem;line-height:1.28;font-size:clamp(1.85rem,4.1vw,3.6rem);letter-spacing:.01em;text-wrap:balance}
-    p{margin:0;color:var(--muted)}
-    .intro p{font-size:1.09rem}
-    a{color:inherit;text-underline-offset:.24em}
-    .cta{display:inline-flex;justify-content:center;padding:1rem 1.6rem;margin:1.55rem 0 .68rem;font-weight:750;font-size:1.23rem;line-height:1.35;color:#092b30;background:var(--mint);border-radius:1rem;text-decoration:none;box-shadow:0 .55rem 2.2rem #48efcb19}
-    .cta:hover{background:#a4ffe9}
-    .cta svg{flex:none;width:1.2em}
-    a:focus,summary:focus{outline:.21rem solid var(--violet);outline-offset:.3rem}
-    .host{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere;display:block}
-    .host bdi{color:#d1e2f3;font-family:ui-monospace,Consolas,monospace}
-    details{border:1px solid var(--line);background:#151f33d9;border-radius:1.12rem}
-    summary{list-style:none;padding:.95rem 1.3rem;cursor:pointer;font-weight:650;color:var(--violet);border-radius:1rem}
-    summary::-webkit-details-marker{display:none}
-    summary::after{content:"＋";margin-left:auto;font-size:1.25rem;line-height:1}
-    details[open] summary::after{content:"−"}
-    details p{padding:0 1.3rem .95rem}
-    footer{border-top:1px solid var(--line);font-size:.86rem;color:var(--muted);flex-wrap:wrap}
-    .links{gap:1.35rem}
-    .links a:hover{color:var(--mint)}
-    @media(max-width:880px){
-      .page{width:91%}.intro{grid-template-columns:1.6fr 1fr}
-    }
-    @media(max-width:730px){
-      .page{width:89%}header{padding:1.15rem 0}.brand{font-size:1.25rem;gap:.45rem}.brand svg{width:2.18rem}.brand small{font-size:.58rem}
-      #art{width:min(84%,19rem)}main{padding-top:.6rem}.intro p{font-size:1rem}.host{font-size:.82rem}.host bdi{display:block}
-      .cta{width:100%;font-size:1.08rem;padding:.94rem .5rem;margin-top:1.12rem}
-      summary{padding:.95rem 1.05rem;font-size:.96rem}footer{padding:1.2rem 0 1.6rem;flex-direction:column;align-items:flex-start}
-    }
-    @media(min-width:731px) and (max-aspect-ratio: 3/2){.intro{grid-template-columns:1.4fr 1fr}}
-    body{background:#0a1020 radial-gradient(ellipse 62% 36rem at 12% 0,#143c45,transparent) no-repeat}
-    body::before{content:"";position:absolute;inset:0 0 auto;height:49rem;z-index:-1;background:radial-gradient(ellipse 48% 46% at 88% 27%,#282751,transparent)}
-    header{border-bottom:1px solid var(--line)}
-    .links,.bar a,.note a{font-size:.95rem;color:var(--muted)}
-    .links a,.bar a,.note a{text-decoration:none}
-    .links a:hover,.bar a:hover,.note a:hover{color:var(--mint);text-decoration:underline}
-    main{margin:0;padding:0 0 1.75rem}
-    .intro{padding:2.75rem 0 2.6rem}
-    .eyebrow{color:var(--mint);font-weight:650;letter-spacing:.08em;font-size:.83rem;margin-bottom:.65rem}
-    .cta{font-size:1.27rem;gap:.8rem}
-    .cta span{border-left:1px solid #17675c88;padding-left:.8rem;font-size:.87em;font-weight:550}
-    .bar,.note{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;flex-wrap:wrap}
-    .bar{margin:0 0 .8rem}
-    .bar h2{font-size:1.36rem;margin:0}
-    .bar span,.note{color:var(--muted);font-size:.93rem}
-    .devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
-    .device{--accent:var(--mint);--tile:#144345;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.12rem;background:linear-gradient(115deg,#13333f,#142237);border:1px solid #296161;border-radius:1.2rem;padding:1.65rem 1.35rem;text-decoration:none}
-    #tv{--accent:var(--violet);--tile:#393663;background:linear-gradient(115deg,#252846,#19233e);border-color:#494775}
-    .device:hover,#tv:hover{border-color:var(--accent);box-shadow:0 .5rem 1rem #0002}
-    .device svg{fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;color:var(--accent)}
-    .device-icon{width:3.55rem;padding:.7rem;border-radius:1rem;background:var(--tile)}
-    .device-title{font-weight:700;font-size:1.24rem;line-height:1.4;display:block}
-    .meta{color:var(--muted);font-size:.9rem;display:block;margin-top:.28rem}
-    .down{width:1.63rem}
-    .note{margin:.74rem 0 2.4rem}
-    .note a,.bar a,.answer a{color:var(--mint)}
-    section{scroll-margin-top:1.3rem}
-    #guide,#verify{border-top:1px solid var(--line);padding:1.65rem 0 0}
-    #verify{margin-top:2.1rem}
-    summary{font-size:1.02rem;color:#eff5ff}
-    summary::after{color:var(--violet)}
-    summary:hover,details[open] summary{color:var(--mint)}
-    .answer ol{list-style:decimal;display:block;padding:0 1.36rem 0 2.6rem;margin:0}
-    .answer li{border:none;background:transparent;padding:0 0 .7rem .15rem}
-    .answer li::marker{color:var(--mint);font-weight:700}
-    .answer p,.answer li{color:var(--muted);font-size:1rem;line-height:1.8;overflow-wrap:anywhere}
-    details+details{margin-top:.65rem}
-    dl{margin:1.3rem 0 .65rem}
-    dt{margin:1.05rem 0 .3rem;font-size:.98rem;font-weight:650}
-    dd{margin:0;color:var(--muted)}
-    code{display:inline-block;overflow-wrap:anywhere;max-width:100%;font: .95rem/1.6 ui-monospace,Consolas,monospace;user-select:all}
-    @media(max-width:1040px){.device{gap:.8rem;padding:1.3rem 1rem}.devices{gap:.8rem}.device-title{font-size:1.1rem}.device-icon{width:2.9rem;padding:.5rem}.meta{font-size:.82rem}.down{width:1.3rem}.wide{display:none}}
-    @media(min-width:731px) and (max-height:780px){.intro{padding:1.65rem 0 1.7rem}.note{margin-bottom:1.6rem}.device{padding-top:1.3rem;padding-bottom:1.3rem}}
-    @media(max-width:820px){.device{grid-template-columns:auto 1fr}.down{display:none}}
-    @media(max-width:730px){
-      header .links{font-size:.85rem;gap:.9rem}
-      .intro{display:flex;flex-direction:column-reverse;text-align:center;gap:.9rem;padding:1.4rem 0 1.6rem}
-      .eyebrow{display:none}#art{width:min(63%,13rem)}.brand small{display:none}
-      h1{font-size:clamp(1.62rem,7vw,2rem)}.intro p{font-size:.96rem}
-      .cta{font-size:1.09rem;gap:.6rem;padding:.95rem .6rem}.cta span{padding-left:.6rem}
-      .devices{grid-template-columns:1fr;gap:.7rem}.device{grid-template-columns:auto 1fr auto;padding:1.04rem .89rem;gap:.75rem}
-      .down{display:block;width:1.25rem}.device-title{font-size:1.11rem}.meta{font-size:.81rem}
-      .bar h2{font-size:1.19rem}.bar span,.bar a,.note,.note a{font-size:.84rem}
-      .note{margin-bottom:1.5rem;gap:.2rem}.answer ol{padding-left:2.18rem;padding-right:1rem}
-      .answer p{padding:0 1rem 1rem}.answer p,.answer li{font-size:.96rem}
-      code{font-size:.85rem}dt{font-size:.91rem}.bar{gap:.3rem}
-    }
-    @media(max-width:385px){.device{gap:.6rem}.device-title{font-size:1.02rem}.device-icon{width:2.45rem;padding:.45rem}.down{display:none}.device{grid-template-columns:auto 1fr}.meta{font-size:.76rem}header .links{gap:.63rem}.brand{font-size:1.1rem}}
-    .history a{color:var(--mint);text-decoration:underline;text-underline-offset:.22em} .history{line-height:2}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>映伴 NearCast · 手機與 Android TV 下載、網址投放｜原創工具集</title>
+<meta name="description" content="用 Android 手機分享畫面。同網路適合長時間簡報，跨網可選擇經核准的 LiveKit 中繼。下載手機或電視版，或直接開啟接收頁。">
+<style>
+:root{color-scheme:dark;--sea:#83f3d8;--fog:#b8c8da;--violet:#c6baff;--edge:#33465d;font-size:clamp(16px,1.07vw,31px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(56rem 33rem at 12% 5%,#103d47a8,transparent),#0a1323;color:#f2f7ff;font:1rem/1.75 system-ui,"Microsoft JhengHei",sans-serif}
+main,header,footer{max-width:72rem;width:92%;margin:auto}header,footer,.row,.actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header,footer{padding:1.35rem 0;color:var(--fog);font-size:.9rem}header{border-bottom:1px solid var(--edge)}
+a{color:var(--sea);text-underline-offset:.22em}a:hover{color:white}a:focus-visible,summary:focus-visible{outline:.22rem solid #ffd491;outline-offset:.24rem}
+nav{display:flex;gap:1.1rem}nav a,header a{text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.55rem,5vw,4.4rem);line-height:1.14;letter-spacing:-.04em}h1 span{font-size:.53em;letter-spacing:-.025em;color:var(--sea)}
+h2{font-size:1.55rem;line-height:1.35}h3{font-size:1.16rem}p,li{color:var(--fog)}p{margin:.5rem 0}strong{color:#f5f9ff}.lead{font-size:1.14rem;max-width:34em}
+.hero{display:grid;grid-template-columns:1.27fr 1fr;gap:2rem;align-items:center;padding:2.8rem 0 1.6rem}
+.key{color:var(--sea);font-weight:700;letter-spacing:.08em;font-size:.84rem;margin:0 0 .55rem}
+.hero svg{width:96%;max-height:14rem;justify-self:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 1.55rem}
+.box,details{border:1px solid var(--edge);background:#101e32;border-radius:1.15rem;padding:1.3rem 1.5rem}
+.box{display:flex;flex-direction:column;min-width:0}.box p{margin-bottom:1.1rem}.box a.btn{margin-top:auto}.box.lan{background:linear-gradient(115deg,#103836,#14243a);border-color:#387369}
+.box.cloud{background:linear-gradient(115deg,#262341,#161f35)}.cloud .key{color:var(--violet)}
+.btn{display:flex;gap:.6rem;align-items:center;justify-content:center;padding:.85rem 1rem;min-height:3.14rem;color:#082420;background:var(--sea);border-radius:.8rem;text-decoration:none;font-weight:730}
+.cloud .btn{background:var(--violet);color:#211638}.btn:hover{color:#071425;background:#effffb}.tags,small{font-size:.88rem;color:var(--fog)}
+.space{padding-top:1.5rem}.icon{display:inline-block;width:2rem;height:2rem;vertical-align:middle;margin-right:.55rem;color:var(--sea)}
+code{font: .88em/1.55 ui-monospace,Consolas,monospace;color:#d9e7ff;overflow-wrap:anywhere;user-select:all}details{padding:1rem 1.25rem;margin:.68rem 0;border-radius:.9rem}
+summary{font-weight:650;cursor:pointer}details[open] summary{margin-bottom:.9rem}ol,ul{padding-left:1.5rem}li+li{margin-top:.5rem}aside{background:#452f19;color:#ffe3b9;padding:.8rem 1.1rem;margin-top:1rem;border-radius:.75rem;border:1px solid #906835}
+footer{margin-top:2rem;border-top:1px solid var(--edge)}.sum{display:block;line-height:1.55;letter-spacing:.025em;padding:.6em 0}.note{border-left:3px solid #b4a1ff;padding:.15rem 1rem}
+@media(max-width:720px){.grid,.hero{grid-template-columns:1fr}.hero{padding:1.9rem 0 .7rem}.hero svg{display:none}.box{padding:1rem 1.13rem}nav{font-size:.88rem}header{padding:1rem 0}.row{gap:.4rem}h2{font-size:1.4rem}}
+@media print{body,details,.box{color:#111;background:white}p,li,code,strong,small,summary{color:#111}details:not([open])>*{display:block}}
+</style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <div class="brand"><svg viewBox="0 0 50 50" width="44" aria-hidden="true">
-<rect width="50" height="50" rx="13" fill="#1b2a49"/><path d="M12 19v-2q0-4 4-4h20q4 0 4 4v12q0 4-4 4h-6M11 24q13 0 13 13M11 31q6 0 6 6" fill="none" stroke="#72f2d4" stroke-linecap="round" stroke-width="3.5"/><path d="m25 17 8 5-8 6" fill="#bdafff"/><circle cx="11" cy="37" r="2.5" fill="#bdafff"/></svg>映伴 <small>NEARCAST</small></div>
-    <nav class="links" aria-label="頁面導覽">
-      <a href="#guide">使用說明</a><a href="../">原創工具集</a>
-    </nav>
-  </header>
-  <main>
-    <aside style="margin:0 0 1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:1rem;background:#183444;color:#f5f7ff"><strong>1.5 公開測試版</strong> · 保留原 1.4 正式版。<br>新版本待實體跨網影音驗收，請先使用專用測試裝置。<br><a href="./preview/" style="color:var(--mint);font-weight:700">前往 1.5 測試版下載與說明 →</a></aside>
-    <div class="intro">
-      <div class="hero">
-        <div class="eyebrow">ANDROID　 /　 區網螢幕投放</div>
-        <h1>把手機畫面投到大螢幕</h1>
-        <p>用手機掃碼，或輸入六位數。附近電視可直接點選。<br class="wide">兩端連上同一個 Wi-Fi，筆電免安裝。</p>
-        <a class="cta" id="receive" href="https://nc-tv.kyo1216kimo.chatgpt.site/" referrerpolicy="no-referrer" rel="noreferrer" autofocus>
-          網址投放 <span>QR Code 或六位碼</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-        <span class="host">前往接收頁　<bdi>nc-tv.kyo1216kimo.chatgpt.site</bdi></span>
-      </div>
-      <svg id="art" viewBox="0 0 372 150" fill="none" aria-hidden="true">
-<defs><linearGradient id="screen"><stop stop-color="#186071"/><stop offset="1" stop-color="#564e95"/></linearGradient></defs>
-<g stroke="#4cdac6" opacity=".18"><ellipse cx="186" cy="75" rx="185" ry="73"/><ellipse cx="186" cy="75" rx="151" ry="56"/></g>
-<path d="M236 107v19m-26 2h52" stroke="#bfafff" stroke-width="4" stroke-linecap="round"/>
-<rect x="153" y="19" width="166" height="94" rx="12" fill="#192a46" stroke="#bfafff" stroke-width="3"/>
-<rect x="161" y="27" width="150" height="78" rx="6" fill="url(#screen)"/>
-<path d="M161 90Q190 86 212 70T260 78Q285 90 311 58V100Q311 105 305 105H167Q161 105 161 99Z" fill="#65ddd0" opacity=".48"/>
-<circle cx="264" cy="53" r="11" fill="#d4ceff"/>
-<g stroke-linecap="round" stroke-width="3.5" stroke="#72f2d4">
-<rect x="67" y="29" width="53" height="98" rx="11" fill="#153647"/><path d="M86 118h15M129 67q8 8 0 16M136 60q14 15 0 30M143 53q22 22 0 44"/></g>
-<circle cx="41" cy="57" r="4" fill="#bbafff"/><circle cx="109" cy="12" r="2.8" fill="#bbafff"/><circle cx="331" cy="98" r="4" fill="#72f2d4"/><circle cx="173" cy="130" r="2.5" fill="#72f2d4"/>
-</svg>
-    </div>
-    <section aria-labelledby="downloads">
-      <div class="bar"><h2 id="downloads">下載映伴</h2><span>1.4.0　·　Android 8.0 以上</span></div>
-      <div class="devices">
-        <a id="phone" class="device" href="./apk/NearCast-1.4-Phone.apk" download="NearCast-1.4-Phone.apk">
-          <svg class="device-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="2.5" width="18" height="31" rx="4"/><path d="M16 29.2h4M15.8 6h4.4"/></svg>
-          <span><span class="device-title">下載 Android 手機版 APK</span><span class="meta">傳送畫面　·　23.28&nbsp;MB</span></span>
-          <svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-        </a>
-        <a id="tv" class="device" href="./apk/NearCast-1.4-TV.apk" download="NearCast-1.4-TV.apk">
-          <svg class="device-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="2.5" y="6" width="31" height="21" rx="3"/><path d="M18 27v4m-7 0h14M15 12l7 4.5-7 4.5z"/></svg>
-          <span><span class="device-title">下載 Android TV 版 APK</span><span class="meta">接收畫面　·　86.72&nbsp;KB</span></span>
-          <svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-        </a>
-      </div>
-      <div class="note"><span>已安裝 1.3？可直接更新，無須解除安裝。</span><a href="#verify">檢查檔案與 SHA-256 ↓</a></div>
-    </section>
-    <section id="guide" aria-labelledby="help">
-      <div class="bar"><h2 id="help">使用說明</h2><span>選擇下方項目展開</span></div>
-      <details open>
-        <summary>用網址投放到電腦或電視</summary>
-        <div class="answer">
-          <ol>
-            <li>在電腦或電視瀏覽器的<strong>網址列</strong>輸入 <a href="https://ymguan3-boop.github.io/original-tools/nc/">ymguan3-boop.github.io/original-tools/nc/</a>。請勿輸入 Google 搜尋框。建議加入書籤。</li>
-            <li>按「網址投放」前往 <a href="https://nc-tv.kyo1216kimo.chatgpt.site/" rel="noreferrer">https://nc-tv.kyo1216kimo.chatgpt.site/</a>。確認網址正確且無憑證警告，等待接收頁顯示 QR Code。</li>
-            <li><strong>免掃碼</strong>　手機點「網頁六位碼」，輸入畫面上的六位數，開頭的 0 請保留。比對兩邊新出現的安全碼。只有完全相同時，先在網頁按「安全碼相同，允許」，再在手機按「相同，連線」。</li>
-            <li><strong>掃碼</strong>　手機點「掃描配對」，允許相機後掃描 QR Code，核對網站並選「區網直連」。核對識別碼，將接收頁顯示的六位數輸入手機。舊版手機可在網頁選「舊版 20 碼」。</li>
-            <li>確認這是自己發起的連線，再依 Android 提示授權分享。邀請兩分鐘後失效，碼錯、逾時或被領取時請重新配對。若出現不明要求，請拒絕並換碼。</li>
-          </ol>
-          <p>建議使用新版 Chrome 或 Edge。配對時需要網際網路，影音透過區網 WebRTC 直連。請勿公開 QR Code 或配對碼。</p>
-        </div>
-      </details>
-      <details>
-        <summary>手機安裝、更新與未知來源提醒</summary>
-        <div class="answer">
-          <p>下載「手機版 APK」，確認檔名及下方 SHA-256，點開檔案，依畫面選「安裝」或「更新」。原有同簽章的映伴 1.2 或 1.3 可直接更新，不必先移除。</p>
-          <p>若 Android 顯示「不允許安裝未知應用程式」，請先確認裝置政策允許，再按「設定」，只為開啟 APK 的那個來源手動開啟「允許來自這個來源」。瀏覽器和檔案管理員的權限各自獨立。回到安裝畫面繼續，完成後可關閉該權限。</p>
-          <p>安裝結果由系統顯示。點「開啟」後，手機首次啟動會顯示「映伴安裝完成」或「映伴更新完成」，同版本不會重複提示。</p>
-        </div>
-      </details>
-      <details>
-        <summary>安裝映伴 TV，從附近電視選取或掃碼</summary>
-        <div class="answer">
-          <p>用電視瀏覽器下載「Android TV 版 APK」，或用電腦下載後，透過可用且獲准的隨身碟或檔案傳輸方式放到電視。從電視檔案管理員開啟，確認來源並依系統提示允許安裝。部分電視禁止自行安裝。</p>
-          <ol>
-            <li>開啟「映伴 TV」。手機在「附近電視與電腦」直接點選該台映伴 TV，無需輸入 IP。</li>
-            <li>用電視遙控器選「允許連線」，手機輸入電視這時才會顯示的六位數。也可以直接掃電視的 QR Code，電視端仍需允許。</li>
-            <li>手機確認 Android 分享範圍。播放時會自動全螢幕，按電視返回鍵可停止。</li>
-          </ol>
-          <p>找不到電視時，請先確認兩端可以互通，過期按遙控器確定鍵更新。也能點「進階 · 手動 IP」輸入完整私人位址，預設連接埠 48652。IPv6 指定埠時使用 [位址]:埠。舊版手機可在電視選「舊版手機 · 顯示 20 碼」。</p>
-          <p>TV 版只負責接收，可與手機版並存。它使用 Android 內建 MediaCodec 解碼、AudioTrack 播音，不含手機擷取與 WebRTC 原生函式庫，所以檔案小。1.3 版為 82,624 位元組，1.4 版為 86,720 位元組。支援離線接收，不需要 Chromecast。</p>
-        </div>
-      </details>
-      <details>
-        <summary>完全離線直連與私人熱點</summary>
-        <div class="answer">
-          <p>兩端連上可互通的私人區網。在手機選「完全離線 · 瀏覽器直連網址」。將手機當下顯示的整串網址輸入接收裝置的<strong>網址列</strong>，要包含 http://、連接埠及最後六位數。按「開始配對」，把接收畫面的六位數輸入手機並授權。</p>
-          <p>此入口由手機提供。HTTP 頁面沒有網站憑證，影音另以 AES-GCM 加密，只適合可信任的私人網路。筆電不用執行 EXE、BAT 或架設服務。</p>
-          <p>若場地和裝置允許，可在手機選「近距離 · 建立私人熱點」，授予系統要求的附近 Wi-Fi 或位置權限，再讓接收端依 Wi-Fi QR Code 或密碼加入。使用映伴 TV 或離線網址投放，結束後按「釋放熱點」。硬體不一定支援。</p>
-        </div>
-      </details>
-      <details>
-        <summary>方向、全螢幕、長時間投放與停止</summary>
-        <div class="answer">
-          <p>開始前可選 480p、720p 或 1080p 上限。瀏覽器可選「自動／直式／橫式」，必要時會旋轉 90 度並保留比例。按「全螢幕」進入，按 Esc 或「退出全螢幕」可返回，投放會繼續。</p>
-          <p>長時間簡報建議接電。手機可勾選「投放期間保持螢幕開啟」，切換 App 後仍依系統設定。映伴 TV 播放時會要求亮屏，HTTPS 接收頁會在支援時請求亮屏鎖。請留意實際狀態，休眠與管理政策仍優先。</p>
-          <p>配對碼到期不會中止已授權的投放。原生接收端短暫斷線會嘗試重連。手機或通知列可暫停、繼續或停止投放，網頁可按「停止接收」。關閉螢幕或系統撤回分享會結束擷取。若已停止或瀏覽器連線中斷，需重新配對及授權。</p>
-        </div>
-      </details>
-      <details>
-        <summary>相容性、隱私與實測範圍</summary>
-        <div class="answer">
-          <p>投放前請隱藏敏感通知。Android 10 以上可選內部音訊，需來源 App 允許擷取。受保護內容可能黑畫面或無聲。本版未啟用跨網中繼。若遇憑證警告請停止，若公司網路或裝置政策限制連線，請洽管理員。</p>
-          <p>映伴已有獨立 LiveKit 專案，正式服務的免費額度和後端憑證仍待核實。公開站只負責配對，未提供跨網轉送。本機測試 LiveKit SFU 使用合成影音，不能代表正式版跨網投放。</p>
-          <p>兩台 Android 12 模擬器已驗證附近裝置、六位數配對、系統授權、TV 版接收畫面、旋轉、短暫斷線後恢復、暫停與繼續。測試使用相容模式，曾發生延遲和音訊緩衝不足。Android TV 模擬器另測過啟動與配對畫面。正式接收網站已驗證 QR 和六位碼配對流程。正式 APK 到固定網址的完整 WebRTC 影像、實體手機與電視、Edge、硬體熱點、機關網路及連續兩小時播放仍待驗證。</p>
-        </div>
-      </details>
-    </section>
-    <section id="verify" aria-labelledby="integrity">
-      <div class="bar"><h2 id="integrity">檔案校驗</h2><a href="./apk/SHA256SUMS.txt" download>下載 SHA-256 清單</a></div>
-      <p>安裝前請確認名稱、大小及 SHA-256。若校驗值不符，請勿安裝。</p>
-      <dl>
-        <dt>手機版　·　NearCast-1.4-Phone.apk　·　23,278,794 位元組</dt>
-        <dd><code>3e40d8470b8ac2e6c23391999607ee1bd22c16adc0b7df3c6f5b99b22ab29de5</code></dd>
-        <dt>Android TV 版　·　NearCast-1.4-TV.apk　·　86,720 位元組</dt>
-        <dd><code>edb02f1d2f79efcf0999030a633587ec0e78d73d1a0fd4f478f2b74b86d3cce0</code></dd>
-      </dl>
-      <p class="history"><a href="./apk/SHA256SUMS.txt">下載完整 SHA-256 清單</a>　·　保留舊版 1.3　<a href="./apk/NearCast-1.3-Phone.apk" download>手機 APK</a>　<a href="./apk/NearCast-1.3-TV.apk" download>TV APK</a></p>
-    </section>
-  </main>
-  <footer>
-    <span>映伴 NearCast　·　原創工具集</span>
-    <nav class="links" aria-label="更多資訊"><a href="./NOTICES.txt">授權聲明</a><a href="https://github.com/ymguan3-boop/original-tools/tree/main/nc" rel="noreferrer">GitHub</a><a href="#downloads">回到下載</a></nav>
-  </footer>
+<header><a href="https://ymguan3-boop.github.io/original-tools/">← 原創工具集</a><nav><a href="#install">下載 APK</a><a href="#web">網址投放</a><a href="#guide">使用說明</a></nav></header>
+<main>
+<aside>1.5.1 最新版本（音訊改進）· 1.5 的實體區網畫面及聲音已確認可用。1.5.1 已核對正式簽章及音訊處理單元測試；新版實機與 LiveKit 跨網影音仍待驗收。跨網需管理員核准免費時段。</aside>
+<section class="hero"><div>
+<p class="key">ANDROID　/　1.5.1　 · 　最新版本</p>
+<h1>映伴 <span>NearCast</span></h1>
+<p class="lead">在掃碼前選「分享內部音訊」。投放後按「播放短測試音」，再按 TV 遙控器確定鍵查看音訊狀態。</p>
 </div>
-</body>
-</html>
+<svg viewBox="0 0 420 228" role="img" aria-label="手機將畫面投放到電視" fill="none">
+<defs><linearGradient id="glass" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#23535f"/><stop offset="1" stop-color="#20334c"/></linearGradient></defs>
+<rect x="108" y="12" width="297" height="172" rx="16" stroke="#93cce0" stroke-width="3" fill="url(#glass)"/>
+<path d="M204 208h107m-53-24v23" stroke="#93cce0" stroke-width="6" stroke-linecap="round"/>
+<path d="M125 140l70-64 51 50 59-60 82 76v24H125Z" fill="#4baea5"/><path d="M125 143l58-23 58 27 72-44 74 35v28H125Z" fill="#1e736e"/>
+<circle cx="267" cy="56" r="17" fill="#e4f0c1"/><rect x="21" y="54" width="84" height="160" rx="15" stroke="#8ff7df" stroke-width="4" fill="#122d3c"/>
+<path d="M32 157l29-41 33 44v32H32Z" fill="#4baea5"/><circle cx="74" cy="98" r="8" fill="#e4f0c1"/><path d="M54 66h18M57 203h12" stroke="#8ff7df" stroke-width="4" stroke-linecap="round"/>
+<path d="M121 131q19 0 19 19m-19-36q36 0 36 36m-36-55q55 0 55 55" stroke="#8ff7df" stroke-width="5" stroke-linecap="round"/>
+</svg></section>
+<section id="install"><div class="row"><h2>下載到你的裝置</h2><span class="tags">Android 8.0 以上　·　<a href="#checks">檔案核對</a></span></div>
+<div class="grid">
+<article class="box"><h3><svg class="icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="16" height="26" rx="4"/><path d="M12 24h6"/></svg>Android 手機</h3><p>預設只分享畫面。Android 10 以上可選擇複製來源允許的音訊，手機可能同時出聲。</p>
+<a class="btn" href="apk/NearCast-1.5.1-Phone.apk" download>↓ 下載手機版 APK　41.7 MB</a></article>
+<article class="box"><h3><svg class="icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="26" height="18" rx="3"/><path d="M15 22v4M9 26h12"/></svg>Android TV</h3><p>接收端。區網音訊改由獨立執行緒處理。請同時更新手機及電視，以取得兩端狀態。</p>
+<a class="btn" href="apk/NearCast-1.5.1-TV.apk" download>↓ 下載 TV 版 APK　24.2 MB</a></article>
+</div></section>
+<section id="web" class="space"><h2>網址投放</h2><p>在電腦或電視瀏覽器選一種接收方式。請用<strong>網址列</strong>開啟，直接輸入搜尋框可能找不到。電腦不用安裝程式。</p>
+<div class="grid">
+<article class="box lan"><div class="key">同一私人網路　·　推薦簡報</div><h3>區網直連</h3><p>線上接收頁用網際網路配對，影音在區網內直連。需完全離線時，請使用手機產生的本機網址或映伴 TV。</p>
+<a class="btn" href="https://nc-tv.kyo1216kimo.chatgpt.site/" rel="noreferrer">開啟區網接收頁 ↗</a></article>
+<article class="box cloud"><div class="key">不同網路　·　受控使用</div><h3>LiveKit 跨網中繼</h3><p>每場最長 10 分鐘，每月共用 9 場。需管理員開場與核准。未開放或無法確認免費額度時停止，不會自動改用其他方式。</p>
+<a class="btn" href="https://nearcast-trial.ymguan3.workers.dev/live/" rel="noreferrer">開啟受控跨網接收頁 ↗</a></article>
+</div>
+<p class="note">請只在獲准的網路使用。配對資料與安全碼請在本人裝置上直接核對。若出現憑證警告、陌生邀請或兩邊數字不同，請停止連線。</p>
+</section>
+<section id="guide" class="space"><div class="row"><h2>使用說明</h2><a href="Guide-zh-TW.txt" download>下載文字說明 ↓</a></div>
+<details open><summary>先選音訊，再配對</summary><ol><li>1.5.1 是目前最新提供的音訊改進版。請同時更新手機及 TV 至此版本。手機預設「只分享畫面」。要聽到電視聲音，在「掃描配對」或「網頁六位碼」上方，選「投放音訊」中的「分享內部音訊」。進入受控跨網時也有相同選項。若已開始投放，請先停止，再選擇及重新配對。</li><li>Android 10 以上才可分享來源允許的內部音訊。系統可能詢問是否允許錄音。這是 Android 播放擷取需要的權限，映伴只複製允許的內部播放聲音，不收錄麥克風。若拒絕，可選只分享畫面或取消。確認本次分享內容後，再在 Android 系統視窗同意。手機音量與輸出不會自動變更，手機和 TV 可能都會出聲。</li><li>原生區網連上後，回到映伴按「播放短測試音」。手機會播放約 0.7 秒的短音，不會自行調高音量。投放開始前先把兩端音量設在安全範圍。原生 TV 播放中按遙控器確定鍵查看音訊狀態。若測試音可聽見而特定 App 無聲，可能是該 App 限制、同一使用者設定檔限制或無可擷取音軌。</li><li>手機若顯示只收到靜音或擷取未產生資料，先確認選項、錄音權限及來源是否正在播放。TV 若顯示已收到但播放失敗，停止後重新配對。若已送入播放器仍無聲，請檢查 TV 靜音、音量、藍牙及外接輸出。瀏覽器還需確認分頁和網站允許播放聲音。</li></ol></details>
+<details><summary>01　安裝及更新手機與 TV</summary><ol><li>手機下載「手機版 APK」，Android TV 下載「TV 版 APK」。兩者皆需 Android 8.0 以上，並支援裝置的處理器架構。請先核對檔名及 SHA-256。</li><li>電視可用瀏覽器下載，或透過本人獲准使用的隨身碟、檔案傳輸工具將 TV APK 放到電視，用檔案管理器開啟。手機平常使用的瀏覽器與電視檔案管理器是不同來源。</li><li>Android 安裝器會顯示結果及來源警告。若本人有權安裝，依提示在「安裝未知應用程式」中只允許這次開啟 APK 的來源。安裝完即可關閉。受管理的裝置若禁止安裝，請洽管理員。</li><li>原 1.4 或 1.5 使用者可開啟對應裝置的同簽章安裝檔，選「更新」。若顯示簽章衝突，請停止並重新核對檔案。新版首次啟動應提示安裝或更新完成，之後不重複提示。</li></ol></details>
+<details><summary>02　同一網路的電視投放</summary><ol><li>在電視啟動「映伴 TV」，手機選「區網直連」，掃描電視的 QR Code。依畫面核對接收者並用遙控器允許。原生區網連線不需外網，也不需 Chromecast。</li><li>免掃碼時，在手機的「附近電視與電腦」選擇自己的電視。電視端按「允許連線」後，將六位數輸入手機，保留前導零。若找不到裝置，可用「進階 · 手動 IP」輸入完整私人位址。</li><li>手機最後選擇 Android 允許分享的範圍。按下系統視窗的分享按鈕後才會擷取畫面。電視按返回鍵或手機按「停止投放」即可結束。</li></ol></details>
+<details><summary>03　筆電或電視瀏覽器的區網投放</summary><ol><li>在接收端開啟上方「區網接收頁」。手機點「網頁六位碼」或掃描 QR Code。依畫面核對網站、六位數及兩端安全碼，確認一致才允許，再由手機同意系統分享。</li><li>HTTPS 網站需要網際網路交換連線資料，影音透過 WebRTC 在區網內直接傳送。適合長時間簡報。初始配對碼到期不會切斷已授權的區網串流。網路若阻隔裝置互通，請改用獲准的連線或請管理員協助。</li><li>電腦端不用 EXE、BAT 或另開本機接收服務。請勿關閉防火牆、轉發連接埠或略過網站憑證警告。</li></ol></details>
+<details><summary>04　完全離線或近距離私人熱點</summary><ol><li>手機選「完全離線 · 瀏覽器直連網址」。在同網路的電腦或電視網址列輸入手機顯示的完整 http:// 網址，包含連接埠及末尾數字。接收頁按「開始配對」，將頁面上的六位數輸入手機，核對後授權。這個本機 HTTP 入口沒有網站憑證，僅限可信的私人區網。配對後影音另以 AES-GCM 加密。</li><li>若手機支援，並已獲准使用，可手動選「近距離 · 建立私人熱點」，依 Android 提示授權，讓電視或電腦掃 Wi-Fi QR Code 或手動加入。接著使用原生 TV 或離線網址。結束時在映伴釋放本次熱點。裝置及網路政策可能限制此功能。</li></ol></details>
+<details><summary>05　不同網路的 LiveKit 受控跨網</summary><ol><li>僅限事先獲准的網路與場次。此模式會把影音送至指定的 LiveKit 中繼服務，使用加密傳輸，可能比區網增加延遲與流量。長時間使用建議選區網。兩種模式不會自動互換。</li><li>請先由管理員確認免費方案、剩餘用量並開場。電視選「LiveKit · 受控跨網」或電腦開啟上方受控跨網接收頁，按「建立跨網邀請」。手機也選「LiveKit · 受控跨網」，掃描畫面或輸入六位數。</li><li>在兩個裝置本地核對第二組安全碼，完全一致才分別按確認或允許。勿把 QR、邀請碼或安全碼轉傳給別人。待管理員核准後，手機按「繼續到系統分享」，依 Android 提示決定通知與音訊權限，需要時再按一次繼續，最後選擇要分享的內容。</li><li>初始邀請最長 120 秒。領取成功後安全碼階段最長 180 秒，整個配對與入場不得超過管理員開場後 4 分鐘。短暫切到其他 App 再回來，手機會重新查詢同一次配對，不會延長期限。若顯示「確認回覆中斷」，請先讓接收端確認，再按「重新核對」。若已撤銷或過期，須建立新邀請。</li><li>本服務每月共用上限 9 場、同時 1 場、每場最多 10 分鐘。第一端領取入場券就會預留場次，可能比手機同意擷取更早。未開放、到期、未通過核准、免費狀態不明或達上限時，不會自動改用付費服務。請自行選區網或私人熱點。</li></ol></details>
+<details><summary>06　方向、聲音及全螢幕</summary><ol><li>瀏覽器可選自動、直式或橫式，等比例顯示。若方向不符，切換至需要的模式。點「全螢幕」隱藏瀏覽器框架，按 Esc 或「退出全螢幕」即可退出。Esc 不等於停止接收。</li><li>原生電視自動等比例顯示，畫面可能留黑邊。受控跨網播放時，按方向鍵叫出控制列，遙控器選「停止接收」或按返回。</li><li>內部音訊需要 Android 10 以上與本人授權，且來源 App 必須允許擷取。部分裝置或瀏覽器需再按「啟用聲音」。受 DRM 或系統保護的內容可能黑畫面或靜音，無法解除此限制。</li></ol></details>
+<details><summary>07　長時間使用、暫停與停止</summary><ol><li>長時間簡報請選區網直連、接上電源，依設備政策調整休眠時間。手機可選擇在映伴畫面可見時保持亮屏。切到其他 App 無法保證常亮。TV 播放時會要求保持亮屏，HTTPS 接收頁會依瀏覽器支援申請亮屏鎖，仍受裝置政策限制。</li><li>Android 15 QPR1 起，鎖定螢幕會停止系統分享。系統收回授權、連線失效或手動停止後，必須重新授權。暫停期間跨網場次仍會計時。</li><li>手機可從通知或映伴「暫停投放」、「停止投放」。網頁按「停止接收」。中繼異常時請在接收端和管理端確認清場。需要協助時，在手機跨網畫面點「查看配對診斷」，先檢視再自行決定是否匯出。請勿提供截圖、密碼或配對資料。</li></ol></details>
+<details><summary>08　更新注意事項</summary><p>請同時更新手機與 TV 至最新版。同簽章可直接更新；不要為了繞過安裝錯誤自行移除既有 App。舊版本不再提供公開入口。</p></details>
+</section>
+<section id="checks" class="space"><h2>版本與檔案核對</h2>
+<p>1.5.1　·　版本碼 11　·　<a href="apk/SHA256SUMS.txt">SHA-256 清單</a></p>
+<details><summary>手機　·　41,688,267 位元組</summary><p><code>NearCast-1.5.1-Phone.apk</code>　套件 <code>tw.nearcast</code></p><code class="sum">8979a83c9867460ecbe4fca311c7db42852b309373499b22309b7367d7dde622</code></details>
+<details><summary>Android TV　·　24,222,484 位元組</summary><p><code>NearCast-1.5.1-TV.apk</code>　套件 <code>tw.nearcast.tv</code></p><code class="sum">751b859ccba50f4faf47987a5a655cb5dd1ddbef7c7b7ad4e8b95dd97ba8d0cb</code></details>
+<details><summary>保留的舊版本與回復方式</summary>
+
+<p>Android 通常不允許較舊的版本直接覆蓋。若要回退，請先停止投放，保留需要的資料，確認可以清除該 App 的設定後再移除新版，安裝原版。請勿略過系統驗證。</p></details></section>
+</main><footer><span>映伴 NearCast　·　原創工具集</span><a href="NOTICES.txt">開源授權與聲明</a><a href="#install">回到下載 ↑</a></footer>
+</body></html>
