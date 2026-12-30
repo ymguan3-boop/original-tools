@@ -2,7 +2,7 @@
 
 1.5.1 最新版本（音訊改進）· 1.5 的實體區網畫面及聲音已確認可用。1.5.1 已核對正式簽章及音訊處理單元測試；新版實機與 LiveKit 跨網影音仍待驗收。跨網需管理員核准免費時段。
 
-[下載與說明](https://ymguan3-boop.github.io/original-tools/nc/)　·　[區網接收](https://nc-tv.kyo1216kimo.chatgpt.site/)　·　[受控跨網](https://nearcast-trial.ymguan3.workers.dev/live/)
+[下載與說明](https://ymguan3-boop.github.io/original-tools/nc/)　·　[區網接收 · Pages 測試入口](https://ymguan3-boop.github.io/original-tools/tv/)　·　[區網接收 · 原站](https://nc-tv.kyo1216kimo.chatgpt.site/)　·　[受控跨網](https://nearcast-trial.ymguan3.workers.dev/live/)
 
 | 安裝檔 | Android 套件 | 大小 | SHA-256 |
 |---|---|---|---|
@@ -18,6 +18,10 @@
 
 ## 01　安裝及更新手機與 TV
 
+- 手機版：電視或筆電開啟 [GitHub Pages 配對測試網址](https://ymguan3-boop.github.io/original-tools/tv/)，手機用掃碼或網頁六位碼配對。
+- Android TV 版：可安裝 APK 作原生接收端，或直接用電視瀏覽器開啟 [GitHub Pages 配對測試網址](https://ymguan3-boop.github.io/original-tools/tv/)。
+- 新、舊網頁 QR／六碼已驗證；GitHub Pages 實體影音尚待驗收。[原站](https://nc-tv.kyo1216kimo.chatgpt.site/) 保留。
+
 - 手機下載「手機版 APK」，Android TV 下載「TV 版 APK」。兩者皆需 Android 8.0 以上，並支援裝置的處理器架構。請先核對檔名及 SHA-256。
 - 電視可用瀏覽器下載，或透過本人獲准使用的隨身碟、檔案傳輸工具將 TV APK 放到電視，用檔案管理器開啟。手機平常使用的瀏覽器與電視檔案管理器是不同來源。
 - Android 安裝器會顯示結果及來源警告。若本人有權安裝，依提示在「安裝未知應用程式」中只允許這次開啟 APK 的來源。安裝完即可關閉。受管理的裝置若禁止安裝，請洽管理員。
@@ -31,7 +35,7 @@
 
 ## 03　筆電或電視瀏覽器的區網投放
 
-- 在接收端開啟上方「區網接收頁」。手機點「網頁六位碼」或掃描 QR Code。依畫面核對網站、六位數及兩端安全碼，確認一致才允許，再由手機同意系統分享。
+- 在電視或筆電網址列輸入 https://ymguan3-boop.github.io/original-tools/tv/ 或點上方「區網接收 · GitHub Pages」。若配對服務受限，請改開「區網接收 · 原站」，使用新邀請。手機點「網頁六位碼」或掃描 QR Code。依畫面核對網站、六位數及兩端安全碼，確認一致才允許，再由手機同意系統分享。
 - HTTPS 網站需要網際網路交換連線資料，影音透過 WebRTC 在區網內直接傳送。適合長時間簡報。初始配對碼到期不會切斷已授權的區網串流。網路若阻隔裝置互通，請改用獲准的連線或請管理員協助。
 - 電腦端不用 EXE、BAT 或另開本機接收服務。請勿關閉防火牆、轉發連接埠或略過網站憑證警告。
 

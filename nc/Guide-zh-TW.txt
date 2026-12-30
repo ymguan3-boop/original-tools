@@ -3,6 +3,10 @@
 映伴 NearCast 1.5.1　｜　手機投放與電視接收
 原創工具集　https://ymguan3-boop.github.io/original-tools/nc/
 區網接收頁　https://nc-tv.kyo1216kimo.chatgpt.site/
+GitHub Pages 區網配對測試頁　https://ymguan3-boop.github.io/original-tools/tv/
+手機版：讓電視或電腦先開啟上述任一網頁，手機掃 QR 或輸入網頁六位碼。
+Android TV 版：可安裝原生接收 APK，也可用 TV 瀏覽器開啟上述 GitHub Pages 網址。
+新舊網頁可生成 QR 及六碼；GitHub Pages 實際影音尚待實機驗收。
 受控跨網接收頁　https://nearcast-trial.ymguan3.workers.dev/live/
 電腦可使用新版 Chrome 或 Edge。請在瀏覽器網址列開啟，勿輸入搜尋框。正式下載版本請以工具集當下標示為準。
 
