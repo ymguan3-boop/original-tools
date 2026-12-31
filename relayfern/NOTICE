@@ -1,0 +1,15 @@
+RelayFern / 映控 0.1.2
+Copyright 2026 RelayFern contributors
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The Android applications include unmodified Java code from ZXing Core 3.5.3,
+Copyright ZXing authors. Licensed under the Apache License, Version 2.0.
+Source artifact and project information
+https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/
+https://zxing.github.io/zxing/
+The dependency is compiled to DEX with the applications. No graphic or
+audio assets, code or signing identities from NearCast are distributed.
+
+Android platform APIs and SDK build tools are used under their respective
+terms. The Android SDK and build tools are not included in this distribution.
+Android and Android TV are trademarks of Google LLC.

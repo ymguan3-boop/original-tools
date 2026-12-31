@@ -208,6 +208,11 @@ jobs:
           # NearCast LAN receiver only. No server files or development tools.
           mkdir -p deploy/tv
           cp tv/index.html tv/NOTICES.txt deploy/tv/
+          # RelayFern public beta: selected files only, verify all release payloads.
+          mkdir -p deploy/relayfern
+          cp relayfern/index.html relayfern/RelayFern-0.1.2-Guide-zh-TW.md relayfern/LICENSE relayfern/NOTICE deploy/relayfern/
+          cp relayfern/RelayFern-phone-0.1.2.apk relayfern/RelayFern-tv-0.1.2.apk relayfern/RelayFern-0.1.2-Source.zip relayfern/SHA256SUMS.txt deploy/relayfern/
+          (cd deploy/relayfern && sha256sum --strict -c SHA256SUMS.txt)
           # image-audit built assets (base: /original-tools/image-audit/)
           cp -r image-audit/dist/* deploy/image-audit/
           cp image-audit/shared/docx-export.js deploy/image-audit/docx-export.js
