@@ -210,9 +210,8 @@ jobs:
           cp tv/index.html tv/NOTICES.txt deploy/tv/
           # RelayFern public beta: selected files only, verify all release payloads.
           mkdir -p deploy/relayfern
-          cp relayfern/index.html relayfern/RelayFern-0.1.2-Guide-zh-TW.md relayfern/LICENSE relayfern/NOTICE deploy/relayfern/
-          cp relayfern/RelayFern-phone-0.1.2.apk relayfern/RelayFern-tv-0.1.2.apk relayfern/RelayFern-0.1.2-Source.zip relayfern/SHA256SUMS.txt deploy/relayfern/
-          cp relayfern/RelayFern-tv-0.1.3.apk relayfern/RelayFern-TV-0.1.3-Source.zip relayfern/RelayFern-TV-0.1.3-Guide-zh-TW.md relayfern/RelayFern-TV-0.1.3-Changes-zh-TW.md deploy/relayfern/
+          cp relayfern/index.html relayfern/LICENSE relayfern/NOTICE relayfern/SHA256SUMS.txt deploy/relayfern/
+          cp relayfern/RelayFern-phone-0.1.4.apk relayfern/RelayFern-tv-0.1.4.apk relayfern/RelayFern-0.1.4-Source.zip relayfern/RelayFern-0.1.4-Changes-zh-TW.md relayfern/RelayFern-0.1.4-Guide-zh-TW.md relayfern/RelayFern-0.1.4-Tests-zh-TW.md deploy/relayfern/
           (cd deploy/relayfern && sha256sum --strict -c SHA256SUMS.txt)
           # image-audit built assets (base: /original-tools/image-audit/)
           cp -r image-audit/dist/* deploy/image-audit/

@@ -1,15 +1,24 @@
-RelayFern / 映控 0.1.2
+RelayFern / 映控與映控 TV 0.1.4
 Copyright 2026 RelayFern contributors
 Licensed under the Apache License, Version 2.0. See LICENSE.
 
-The Android applications include unmodified Java code from ZXing Core 3.5.3,
-Copyright ZXing authors. Licensed under the Apache License, Version 2.0.
-Source artifact and project information
+Both applications include ZXing Core 3.5.3, Copyright ZXing authors, Apache 2.0.
 https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/
 https://zxing.github.io/zxing/
-The dependency is compiled to DEX with the applications. No graphic or
-audio assets, code or signing identities from NearCast are distributed.
 
+For TLS 1.3 on Android 9, the TV package includes Conscrypt Android 2.10.0
+(Copyright The Android Open Source Project, Apache 2.0) and its native
+BoringSSL libraries (revision 3dc4b63808921e914a3fb1fa61869abc3938781b).
+https://repo.maven.apache.org/maven2/org/conscrypt/conscrypt-android/2.10.0/
+https://github.com/google/conscrypt/tree/2.10.0
+https://github.com/google/boringssl/tree/3dc4b63808921e914a3fb1fa61869abc3938781b
+See tv/licenses in source and assets/licenses in the TV APK for upstream
+notices and license texts, including Apache Harmony and Netty notices.
+Java libraries are compiled to DEX. Native libraries are unmodified.
+The optional developer-only OpenJDK test uses the same release of Conscrypt.
+The OpenJDK binary is not included in the Android package or source archive.
+
+No NearCast code, assets or signing identities are distributed.
 Android platform APIs and SDK build tools are used under their respective
 terms. The Android SDK and build tools are not included in this distribution.
 Android and Android TV are trademarks of Google LLC.

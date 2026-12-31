@@ -1,11 +1,11 @@
-# 映控 RelayFern｜TV 0.1.3／手機 0.1.2 測試版
+# 映控 RelayFern｜手機與 TV 0.1.4 測試版
 
 Android 手機遙控 Android TV，可信私人區網使用。
 
 - [下載與操作](https://ymguan3-boop.github.io/original-tools/relayfern/)
-- [TV APK 0.1.3（Android 9+）](RelayFern-tv-0.1.3.apk)；Android 9／低記憶體預設 480p、目標 15 fps。
-- [手機 APK 0.1.2（Android 10+，不必更新）](RelayFern-phone-0.1.2.apk)
-- [繁中使用說明](RelayFern-TV-0.1.3-Guide-zh-TW.md)／[相容性修正說明](RelayFern-TV-0.1.3-Changes-zh-TW.md)／[TV 0.1.3 原始碼](RelayFern-TV-0.1.3-Source.zip)
-- [校驗清單](SHA256SUMS.txt)；[舊 TV 0.1.2 APK](RelayFern-tv-0.1.2.apk)，僅 Android 10+。
+- [手機 APK 0.1.4（Android 10+）](RelayFern-phone-0.1.4.apk)
+- [TV APK 0.1.4（Android 9+）](RelayFern-tv-0.1.4.apk)；低記憶體預設 480p、目標 15 fps。
+- [繁中使用說明](RelayFern-0.1.4-Guide-zh-TW.md)／[修正說明](RelayFern-0.1.4-Changes-zh-TW.md)／[實機驗收手冊](RelayFern-0.1.4-Tests-zh-TW.md)
+- [雙端原始碼](RelayFern-0.1.4-Source.zip)／[校驗清單](SHA256SUMS.txt)／[第三方聲明](NOTICE)
 
-已通過原簽章、封裝、API 28 版本門檻與開發者離線自測；實體 Android 9 安裝、純遙控、畫面分享、YouTube 及與映伴並行尚待驗收。請先使用純遙控並保留實體遙控器。Android 9 TLS 1.3 透過內建 Conscrypt 實現，授權與第三方聲明包含於 APK 和新版原始碼內。
+本次修正兩模式方向鍵、滑鼠操作、即時畫面直接觸控、語音與鍵盤快捷鍵，TV 同意畫面按鈕僅在有效請求時啟用（60 秒期限）。兩端請一併覆蓋安裝。已通過原簽章、封裝、核心及開發端離線測試；Android 9 實體操作、YouTube 與映伴並行尚待驗收。請保留實體遙控器並先測純遙控。
